@@ -1,8 +1,12 @@
 node_modules/
 .env
 .env.local
+.env.production
 .vercel/
 *.log
 .DS_Store
-# Don't commit the image symlink target
+.next/
+out/
+tsconfig.tsbuildinfo
 Images/
+

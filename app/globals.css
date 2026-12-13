@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 14 10 10;
+    --foreground: 238 238 230;
+    --card: 28 21 20;
+    --card-foreground: 238 238 230;
+    --popover: 28 21 20;
+    --popover-foreground: 238 238 230;
+    --primary: 224 105 74;
+    --primary-foreground: 0 0 0;
+    --secondary: 28 21 20;
+    --secondary-foreground: 238 238 230;
+    --muted: 28 21 20;
+    --muted-foreground: 171 169 168;
+    --accent: 224 105 74;
+    --accent-foreground: 0 0 0;
+    --destructive: 224 105 74;
+    --destructive-foreground: 238 238 230;
+    --border: rgba(238, 238, 230, 0.25);
+    --input: rgba(238, 238, 230, 0.25);
+    --ring: 224 105 74;
+    --radius: 0.5rem;
+  }
+
+  .dark {
+    --background: 14 10 10;
+    --foreground: 238 238 230;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Inter", sans-serif;
+    overflow-x: hidden;
+  }
+  h1,
+  h2,
+  h3,
+  .brand {
+    font-family: "Cormorant", "Noto Serif Armenian", serif;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
