@@ -136,7 +136,19 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const maxCloth = Math.max(0, clothing.length - visibleClothing)
   const clothVisible = clothing.slice(clothIdx, clothIdx + visibleClothing)
 
-  const canvasEditorial = canvas.slice(0, 16)
+
+  // Stable identity across renders: WindowGrid reverts and restarts its GSAP
+  // animations whenever the items array changes, so it must not be rebuilt
+  // on unrelated state updates.
+  const windowItems = useMemo(
+    () =>
+      canvas.slice(0, 16).map((img) => ({
+        src: DATA_ROOT + img.file,
+        alt: cap(img) || img.file,
+        title: cap(img) || img.file,
+      })),
+    [canvas, lang]
+  )
 
   const stepList = useMemo(() => {
     const dict = lang === "hy" ? hyJson : lang === "ru" ? ruJson : enJson
@@ -299,11 +311,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             <p className="hy">{HY.canvas}</p>
           </div>
           <WindowGrid
-            items={canvasEditorial.map((img) => ({
-              src: DATA_ROOT + img.file,
-              alt: cap(img) || img.file,
-              title: cap(img) || img.file,
-            }))}
+            items={windowItems}
             start={0.26}
             duration={1.4}
             className="text-[var(--ink)]"
