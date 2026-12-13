@@ -224,7 +224,7 @@ export default function CardsRotateSlider({
   // below, and an inline style guarantees the rule applies even in a host
   // whose Tailwind build doesn't ship the `overflow-x-clip` utility.
   return (
-    <div ref={outerRef} className="relative bg-background" style={{ overflowX: "clip" }}>
+    <div ref={outerRef} className="relative bg-[var(--bone)]" style={{ overflowX: "clip" }}>
       <div
         className="sticky top-0 flex h-screen items-center overflow-hidden"
         style={{ perspective: reducedMotion ? REDUCED_PERSPECTIVE : `${perspective}px` }}
