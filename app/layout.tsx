@@ -1,12 +1,31 @@
 import type { Metadata } from "next"
-import { Inter } from "next/font/google"
+import { Cormorant, Inter, Noto_Sans_Armenian } from "next/font/google"
 import "./globals.css"
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })
+const cormorant = Cormorant({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-cormorant",
+  display: "swap",
+})
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+})
+
+const notoSansArmenian = Noto_Sans_Armenian({
+  subsets: ["armenian"],
+  weight: ["400"],
+  variable: "--font-noto-sans-armenian",
+  display: "swap",
+})
 
 export const metadata: Metadata = {
   title: "MMART STUDIO — Portfolio",
   description: "Murals, canvases, and clothing. Hand-painted works by MMART STUDIO in Yerevan.",
+  icons: [{ rel: "icon", type: "image/svg+xml", url: "/favicon.svg" }],
 }
 
 export default function RootLayout({
@@ -15,7 +34,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={inter.className}>
+    <html lang="en" className={`${inter.className} ${cormorant.className} ${notoSansArmenian.className}`}>
       <body>{children}</body>
     </html>
   )

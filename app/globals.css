@@ -38,18 +38,21 @@
   }
   body {
     @apply bg-background text-foreground;
-    font-family: "Inter", sans-serif;
+    font-family: var(--font-inter), Inter, sans-serif;
     overflow-x: hidden;
   }
   h1,
   h2,
   h3,
   .brand {
-    font-family: "Cormorant", "Noto Serif Armenian", serif;
+    font-family: var(--font-cormorant), Cormorant, "Noto Serif Armenian", serif;
     font-weight: 400;
     text-transform: uppercase;
     letter-spacing: 0.02em;
     line-height: 1;
+  }
+  .hy {
+    font-family: var(--font-noto-sans-armenian), "Noto Sans Armenian", Inter, sans-serif;
   }
 }
 
@@ -71,27 +74,6 @@
   }
   .small {
     @apply text-xs text-muted-foreground;
-  }
-}
-
-@layer base {
-  @font-face {
-    font-family: "Cormorant";
-    src: local("Cormorant"), local("Cormorant-Regular"),
-      url("https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;1,400&display=swap")
-        format("woff2");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: "Noto Sans Armenian";
-    src: local("Noto Sans Armenian"),
-      url("https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400&display=swap")
-        format("woff2");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
   }
 }
 
