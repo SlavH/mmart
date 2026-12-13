@@ -9,6 +9,7 @@ import { WindowGrid } from "@/components/ui/window-grid"
 import CardsRotateSlider from "@/components/ui/cards-rotate-slider"
 import { StaggerTestimonials } from "@/components/ui/stagger-testimonials"
 import { SiteFooter } from "@/components/ui/hexui-footer-4"
+import { ParallaxColumns } from "@/components/ui/parallax-columns"
 import { t, type Language } from "@/lib/translations"
 import enJson from "@/i18n/en.json"
 import hyJson from "@/i18n/hy.json"
@@ -113,40 +114,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     return c
   }, [images])
 
-  /* ---------------- shared markup ---------------- */
-
-  const imgSlot = (img: Img) => {
-    const ratio = (img.w || 1) / (img.h || 1)
-    const cls = ratio < 0.86 ? "r45" : ""
-    return (
-      <div className="slot has">
-        <img
-          className={`gallery-img ${cls}`}
-          src={DATA_ROOT + img.file}
-          alt={cap(img) || img.file}
-          loading="lazy"
-          decoding="async"
-          width={img.w || undefined}
-          height={img.h || undefined}
-        />
-      </div>
-    )
-  }
-
-  const captionHtml = (img: Img) => (
-    <figcaption>
-      {esc(cap(img))}
-      <em>{esc(img.date)}</em>
-    </figcaption>
-  )
-
-  const card = (img: Img) => (
-    <figure>
-      {imgSlot(img)}
-      {captionHtml(img)}
-    </figure>
-  )
-
   /* ---------------- marquee rows (canvas images) ---------------- */
 
   const rowImages = useMemo(() => {
@@ -212,7 +179,16 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const countText = (key: string, cat: string) =>
     T(key).replace("{count}", String(counts[cat] || 0))
 
-  const cells = ["cell-tall", "cell-wide", "cell-square", "cell-tall", "cell-wide", "cell-square", "cell-tall"]
+  // Parallax collage items for the "other" section (stable identity).
+  const parallaxItems = useMemo(
+    () =>
+      other.slice(0, 30).map((img) => ({
+        src: DATA_ROOT + img.file,
+        alt: cap(img) || img.file,
+        aspect: img.w && img.h ? img.w / img.h : undefined,
+      })),
+    [other, lang]
+  )
 
   return (
     <>
@@ -330,19 +306,13 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <StaggerTestimonials items={clothingCardItems} autoplayMs={7000} />
         </section>
 
-        {/* Other: masonry */}
+        {/* Other: parallax columns */}
         <section id="other" data-reveal>
           <div className="head">
             <p className="kicker">{T("other.kicker")}</p>
             <h2>{T("other.head")}</h2>
           </div>
-          <div className="masonry-collage">
-            {other.slice(0, 30).map((img, i) => (
-              <figure className={cells[i % cells.length]} key={img.file}>
-                {card(img)}
-              </figure>
-            ))}
-          </div>
+          <ParallaxColumns images={parallaxItems} />
         </section>
 
         {/* Quote */}
