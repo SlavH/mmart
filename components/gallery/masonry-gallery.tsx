@@ -33,11 +33,12 @@ export function MasonryGallery({ images, lang }: MasonryGalleryProps) {
     .slice(0, 30)
 
   return (
-    <section id="other" className="relative">
-      <div className="flex flex-col lg:flex-row gap-8 items-start">
-        <div className="flex-1 min-w-0">
-          <h2 className="text-5xl md:text-7xl font-normal tracking-tight uppercase mb-4">
-            {t("other.head", lang)}
+    <section id="other" className="relative py-20 md:py-32 px-4">
+      <div className="max-w-7xl mx-auto">
+        <div className="flex flex-col lg:flex-row gap-8 items-start">
+          <div className="flex-1 min-w-0">
+            <h2 className="text-5xl md:text-7xl font-normal tracking-tight uppercase mb-4">
+              {t("other.head", lang)}
           </h2>
         </div>
 
@@ -70,6 +71,7 @@ export function MasonryGallery({ images, lang }: MasonryGalleryProps) {
           </div>
         </div>
       </div>
+    </div>
     </section>
   )
 }
