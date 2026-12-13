@@ -337,6 +337,7 @@ export function SiteFooter() {
               text="MM ART STUDIO"
               fontSize={18}
               color="currentColor"
+              className="h-auto max-w-full"
             />
           </div>
           <div className="order-2 flex w-full items-center justify-between md:contents">
