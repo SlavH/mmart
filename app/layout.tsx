@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import { Cormorant, Inter, Noto_Sans_Armenian } from "next/font/google"
 import "./globals.css"
+import "./portfolio.css"
 
 const cormorant = Cormorant({
   subsets: ["latin"],

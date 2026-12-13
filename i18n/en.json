@@ -47,6 +47,10 @@
     ]
   },
   "quote": "A wall should look like it was always there.",
+  "other": {
+    "kicker": "More works",
+    "head": "Other works"
+  },
   "about": {
     "kicker": "About the studio",
     "head": "What your room is missing.",

@@ -821,29 +821,24 @@ export function EdgeBlurMarqueeHero({
 
   // Soft panel behind the text: a rectangle (or oval) whose edges fade out.
   const softPct = clamp(backdropSoftness, 0, 50)
-  const edge = (dir: string) =>
-    `linear-gradient(${dir}, transparent 0%, #000 ${softPct}%, #000 ${100 - softPct}%, transparent 100%)`
   const panelMask =
     backdropShape === "oval"
       ? `radial-gradient(closest-side, #000 ${100 - softPct * 2}%, transparent 100%)`
-      : `${edge("to right")}, ${edge("to bottom")}`
+      : `radial-gradient(ellipse at center, #000 ${Math.max(0, 70 - softPct)}%, transparent 100%)`
   const panelW = small ? Math.max(backdropWidth, 92) : backdropWidth
   const panelBox: React.CSSProperties = {
     width: `${clamp(panelW, 5, 100)}%`,
     height: `${clamp(backdropHeight, 5, 100)}%`,
     WebkitMaskImage: panelMask,
     maskImage: panelMask,
-    // Rectangle = both fades kept only where they overlap.
-    WebkitMaskComposite: backdropShape === "oval" ? undefined : "source-in",
-    maskComposite: backdropShape === "oval" ? undefined : "intersect",
   }
 
-  // Side and top/bottom fades for the flat version, matching the WebGL one.
+  // Side fade for the flat version. A single mask layer is used on purpose:
+  // multi-layer masks need mask-composite, which some browsers get wrong and
+  // end up hiding the whole marquee.
   const fadeX = clamp(sideFade, 0, 40)
-  const fadeY = clamp(edgeFade, 0, 40)
   const flatMask =
-    `linear-gradient(to right, transparent 0%, #000 ${fadeX}%, #000 ${100 - fadeX}%, transparent 100%), ` +
-    `linear-gradient(to bottom, transparent 0%, #000 ${fadeY}%, #000 ${100 - fadeY}%, transparent 100%)`
+    `linear-gradient(to right, transparent 0%, #000 ${fadeX}%, #000 ${100 - fadeX}%, transparent 100%)`
 
   // Alt texts for screen readers (each picture once).
   const unique: EdgeBlurMarqueeImage[] = []
@@ -896,8 +891,6 @@ export function EdgeBlurMarqueeHero({
           style={{
             WebkitMaskImage: flatMask,
             maskImage: flatMask,
-            WebkitMaskComposite: "source-in",
-            maskComposite: "intersect",
           }}
         >
           {rowLists.map((list, r) => {

@@ -1,7 +1,12 @@
-/* animations.ts — Intersection Observer scroll reveal hook for Next.js */
+/* animations.ts — Intersection Observer scroll reveal hook for Next.js.
+   Threshold 0: reveal as soon as any part of the element enters the viewport
+   (tall sections would otherwise never reach a fractional threshold).
+   A failsafe timer reveals anyway, so content can never stay hidden. */
 import { useEffect, useRef, useState } from "react";
 
-export function useReveal(options = { threshold: 0.12, rootMargin: "0px 0px -60px 0px" }) {
+const FAILSAFE_MS = 2500;
+
+export function useReveal() {
   const ref = useRef<HTMLDivElement>(null);
   const [revealed, setRevealed] = useState(false);
 
@@ -17,60 +22,23 @@ export function useReveal(options = { threshold: 0.12, rootMargin: "0px 0px -60p
       setRevealed(true);
       return;
     }
+    const failsafe = setTimeout(() => setRevealed(true), FAILSAFE_MS);
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
           setRevealed(true);
+          clearTimeout(failsafe);
           io.disconnect();
         }
       },
-      { threshold: options.threshold, rootMargin: options.rootMargin }
+      { threshold: 0, rootMargin: "0px 0px -40px 0px" }
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      clearTimeout(failsafe);
+      io.disconnect();
+    };
   }, []);
 
   return { ref, revealed };
-}
-
-export function useStaggerReveal(
-  count: number,
-  options = { threshold: 0.12, rootMargin: "0px 0px -60px 0px", delay: 60 }
-) {
-  const refs = useRef<Array<HTMLDivElement | null>>(Array(count).fill(null));
-  const [revealed, setRevealed] = useState<boolean[]>(Array(count).fill(false));
-
-  useEffect(() => {
-    if (typeof window === "undefined" || !window.IntersectionObserver) {
-      setRevealed(Array(count).fill(true));
-      return;
-    }
-    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      setRevealed(Array(count).fill(true));
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry, idx) => {
-          if (entry.isIntersecting) {
-            setTimeout(() => {
-              setRevealed((prev) => {
-                const next = [...prev];
-                next[idx] = true;
-                return next;
-              });
-            }, idx * options.delay);
-          }
-        });
-      },
-      { threshold: options.threshold, rootMargin: options.rootMargin }
-    );
-    refs.current.forEach((el, i) => {
-      if (el) io.observe(el);
-    });
-    return () => io.disconnect();
-  }, []);
-
-  return { refs, revealed };
 }
