@@ -1,0 +1,89 @@
+{
+  "lang": "en",
+  "dir": "ltr",
+  "brand": "MMART STUDIO",
+  "nav": {
+    "murals": "Murals",
+    "canvas": "Canvas",
+    "clothing": "Clothing",
+    "process": "Process",
+    "about": "About",
+    "commission": "Start a commission"
+  },
+  "hero": {
+    "kicker": "Murals and paintings — Yerevan",
+    "head": "MMART STUDIO",
+    "tag": "Walls, canvases, and the space between.",
+    "lede": "We paint exterior and interior murals for homes, cafés and businesses. We also sell oil and acrylic canvases and paint denim jackets and t-shirts by hand.",
+    "cta_commission": "Start a commission",
+    "cta_work": "See the work"
+  },
+  "murals": {
+    "kicker_template": "Murals — {count} works",
+    "head": "Murals",
+    "more": "Five of {count} shown. The full set is on Instagram."
+  },
+  "canvas": {
+    "kicker_template": "Canvas — {count} works",
+    "head": "Canvas",
+    "more": "Six of {count} shown. Ask for the price list when you write."
+  },
+  "clothing": {
+    "kicker_template": "Handpainted clothing — {count} works",
+    "head": "Clothing",
+    "tshirt": "Hand-painted t-shirt",
+    "tshirt_medium": "Acrylic on cotton",
+    "jacket": "Hand-painted denim jacket",
+    "jacket_medium": "Acrylic on denim"
+  },
+  "process": {
+    "kicker": "How a commission works",
+    "head": "Four steps, start to finish.",
+    "steps": [
+      { "num": "1", "head": "Conversation", "body": "We talk about the wall, the room and what you want to see every day. We ask for photos and measurements." },
+      { "num": "2", "head": "Sketch", "body": "We send a sketch and a price. We change it until you are sure." },
+      { "num": "3", "head": "Painting on site", "body": "We bring the paint and paint the wall myself. Most walls take days, not weeks." },
+      { "num": "4", "head": "Finish", "body": "We seal the surface and clean up. You walk the wall with us before we leave." }
+    ]
+  },
+  "quote": "A wall should look like it was always there.",
+  "about": {
+    "kicker": "About the studio",
+    "head": "What your room is missing.",
+    "p1": "MMART STUDIO is a painter's studio in Yerevan. We work on walls, canvas and fabric, and use oil, acrylic and house paint, depending on the surface.",
+    "p2": "Most commissions begin with a plain wall and a short talk. We look at the light, the street and the people who use the room, then we draw directly on the surface.",
+    "p3": "The studio has painted {murals} murals, {canvas} canvases and {clothing} pieces of clothing. Every one is painted by hand, never printed.",
+    "p4": "We take two slots per month so each wall gets full attention."
+  },
+  "contact": {
+    "kicker": "Start a commission",
+    "head": "Tell me about your wall.",
+    "lede": "Send two photos and the size. We usually reply within a day.",
+    "ig": "Message on Instagram",
+    "small": "Yerevan, Armenia · Usually replies within a day",
+    "note": "Contact links are not set yet. Add the Instagram address at the top of the script."
+  },
+  "footer": {
+    "studio": "MMART STUDIO",
+    "city": "Yerevan, Armenia",
+    "year": "© 2026"
+  },
+  "admin": {
+    "title": "MMART Studio Admin",
+    "subtitle": "Manage gallery sections and upload new works.",
+    "password_label": "Admin password",
+    "login": "Enter",
+    "wrong_pw": "Incorrect password.",
+    "logout": "Logout",
+    "lang_en": "EN",
+    "lang_hy": "HY",
+    "upload_title": "Upload new work",
+    "section": "Section",
+    "image": "Image (WebP, JPG, PNG)",
+    "caption_en": "Caption (English)",
+    "caption_hy": "Caption (Հայերեն)",
+    "upload_btn": "Upload to section",
+    "library": "Image library",
+    "delete": "Delete"
+  }
+}

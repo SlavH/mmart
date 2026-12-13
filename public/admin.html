@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMART STUDIO — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&family=Noto+Sans+Armenian:wght@400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/styles.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<main class="admin-wrap">
+
+  <!-- Password gate -->
+  <section id="admin-login" class="admin-panel">
+    <div class="admin-card">
+      <h1 data-i18n="admin.title">MMART Studio Admin</h1>
+      <p data-i18n="admin.subtitle">Manage gallery sections and upload new works.</p>
+      <form id="login-form">
+        <label data-i18n="admin.password_label">Admin password</label>
+        <input type="password" id="admin-pw" required autocomplete="current-password">
+        <button type="submit" class="btn" data-i18n="admin.login">Enter</button>
+      </form>
+      <p id="login-error" class="error" style="display:none;" data-i18n="admin.wrong_pw">Incorrect password.</p>
+    </div>
+  </section>
+
+  <!-- Admin dashboard (hidden until logged in) -->
+  <section id="admin-dashboard" class="admin-panel" style="display:none;">
+    <div class="admin-header">
+      <div>
+        <h1 data-i18n="admin.title">MMART Studio Admin</h1>
+        <p data-i18n="admin.subtitle">Manage gallery sections and upload new works.</p>
+      </div>
+      <div class="admin-actions">
+        <label class="lang-switch">
+          <input type="checkbox" id="lang-toggle">
+          <span data-i18n="admin.lang_en">EN</span><span data-i18n="admin.lang_hy">ՀY</span>
+        </label>
+        <button class="btn btn-logout" data-i18n="admin.logout">Logout</button>
+      </div>
+    </div>
+
+    <div class="admin-grid">
+      <!-- Upload form -->
+      <div class="admin-card upload-card">
+        <h2 data-i18n="admin.upload_title">Upload new work</h2>
+        <form id="upload-form">
+          <label data-i18n="admin.section">Section</label>
+          <select id="upload-section" required>
+            <option value="murals" data-i18n-raw="section.murals"></option>
+            <option value="canvas" data-i18n-raw="section.canvas"></option>
+            <option value="clothing" data-i18n-raw="section.clothing"></option>
+            <option value="other" data-i18n-raw="section.other"></option>
+          </select>
+
+          <label data-i18n="admin.image">Image (WebP, JPG, PNG)</label>
+          <input type="file" id="upload-file" accept="image/*" required>
+
+          <div class="caption-row">
+            <div>
+              <label data-i18n="admin.caption_en">Caption (English)</label>
+              <textarea id="caption-en" rows="2" placeholder="e.g. 60x45 oil canvas — $200"></textarea>
+            </div>
+            <div>
+              <label data-i18n="admin.caption_hy">Caption (Հայերեն)</label>
+              <textarea id="caption-hy" rows="2" placeholder="Որոշակի հայերեն వివರಣೆ"></textarea>
+            </div>
+          </div>
+
+          <div id="upload-preview" style="display:none; margin-top: 12px;">
+            <img id="preview-img" style="max-width: 200px; max-height: 200px; border: 1px solid var(--line); border-radius: 4px;">
+          </div>
+
+          <button type="submit" class="btn btn-upload" id="upload-btn" data-i18n="admin.upload_btn">Upload to section</button>
+          <p id="upload-status" style="margin-top: 10px; font-size: 13px;"></p>
+        </form>
+      </div>
+
+      <!-- Image list -->
+      <div class="admin-card list-card">
+        <h2 data-i18n="admin.library">Image library</h2>
+        <div id="image-list" class="image-list">
+          <!-- populated by JS -->
+        </div>
+        <p id="list-status" style="font-size: 13px; color: var(--grey);"></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="../js/i18n.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

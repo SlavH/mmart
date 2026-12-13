@@ -1,0 +1,89 @@
+{
+  "lang": "hy",
+  "dir": "ltr",
+  "brand": "MMART STUDIO",
+  "nav": {
+    "murals": "Կirchev",
+    "canvas": "Կանվաս",
+    "clothing": "Հագուստ",
+    "process": "Procédé",
+    "about": " haqqında",
+    "commission": "Սvartyal"
+  },
+  "hero": {
+    "kicker": "Տッシャル և վcrusheri午後 — Երևան",
+    "head": "MMART STUDIO",
+    "tag": "Divari,annerov uvaju, ev hamarov paytsaran.",
+    "lede": "Meq divari ev mecii divari havatsneri, kafeqneri ev biznesneri hamar. Meq enq erku kanvas oil ev acrylic, ev t-sherteqqev jacketner ev t-shirtner keviq badak:", 
+    "cta_commission": "Սvartyal",
+    "cta_work": "Vqa meqner"
+  },
+  "murals": {
+    "kicker_template": "Տッシャル — {count} meq",
+    "head": "Տッシャル",
+    "more": "5 meq patasxanel e {count}-er. Grayin set@ e Instagram-s:"
+  },
+  "canvas": {
+    "kicker_template": "Կանվաս — {count} meq",
+    "head": "Կանվաս",
+    "more": "6 meq patasxanel e {count}-er. Paytsaran pataska hravogh channel qani:"
+  },
+  "clothing": {
+    "kicker_template": "Kkeviq badakq hajavakh — {count} meq",
+    "head": "Հագուստ",
+    "tshirt": "Kkeviq badakq t-shirt",
+    "tshirt_medium": "Acrylic on cotton",
+    "jacket": "Kkeviq badakq denim jacket",
+    "jacket_medium": "Acrylic on denim"
+  },
+  "process": {
+    "kicker": "Commission-in ete how its work",
+    "head": "4 mejts, beginning anjame.",
+    "steps": [
+      { "num": "1", "head": "Conversation", "body": "Meq enq qani divari, mejme ev ureq gorq karochkutyan@ hamar. Meq enq hrevatsum ev paytari ordumner@:" },
+      { "num": "2", "head": "Sketch", "body": "Meq enq stogitsum ev paytsa. Meq enq qanakyov hrel e vor duv arir:" },
+      { "num": "3", "head": "Painting on site", "body": "Meq enq gortsum paint ev kochum divari mej. Paytani meqner haskan@ ev arav, arajin not:" },
+      { "num": "4", "head": "Finish", "body": "Meq enq seal surface ev seroveq merjob. Meq kenacq divari meknk vor hayst enq kamvats:" }
+    ]
+  },
+  "quote": "Divari-e chite hraviq e vor meq hreli e:",
+  "about": {
+    "kicker": "Studio-z gorce",
+    "head": "Jeq gorce-ay oreri mek:",
+    "p1": "MMART STUDIO e Yerevani badak artist i gorce. Meq enq qazme divari, kanvas ev teaq, ev enq oil, acrylic ev house paint, mecajneri mej:",
+    "p2": "Meqeri hamar karochakan@", 
+    "p3": "Studio-ya paytsats {murals} murals, {canvas} canvases and {clothing} pieces of clothing. Every one is painted by hand, never printed.",
+    "p4": "Meq enq take two slots per month so each wall gets full attention."
+  },
+  "contact": {
+    "kicker": "Սvartyal",
+    "head": "Meq meknk divari-ay.",
+    "lede": "Send two photos and the size. Meq usually reply within a day.",
+    "ig": "Message on Instagram",
+    "small": "Yerevan, Armenia · Meq usually reply within a day",
+    "note": "Contact links are not set yet. Add the Instagram address at the top of the script."
+  },
+  "footer": {
+    "studio": "MMART STUDIO",
+    "city": "Yerevan, Armenia",
+    "year": "© 2026"
+  },
+  "admin": {
+    "title": "MMART Studio Admin",
+    "subtitle": "Manage gallery sections and upload new works.",
+    "password_label": "Admin password",
+    "login": "Enter",
+    "wrong_pw": "Incorrect password.",
+    "logout": "Logout",
+    "lang_en": "EN",
+    "lang_hy": "HY",
+    "upload_title": "Upload new work",
+    "section": "Section",
+    "image": "Image (WebP, JPG, PNG)",
+    "caption_en": "Caption (English)",
+    "caption_hy": "Caption (Հայերեն)",
+    "upload_btn": "Upload to section",
+    "library": "Image library",
+    "delete": "Delete"
+  }
+}
