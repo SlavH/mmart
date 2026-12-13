@@ -3,91 +3,91 @@
   "dir": "ltr",
   "brand": "MMART STUDIO",
   "nav": {
-    "murals": "Կirchev",
-    "canvas": "Կանվաս",
+    "murals": "Որմնանկարներ",
+    "canvas": "Կտավներ",
     "clothing": "Հագուստ",
-    "process": "Procédé",
-    "about": " haqqında",
-    "commission": "Սvartyal"
+    "process": "Ընթացքը",
+    "about": "Մեր մասին",
+    "commission": "Պատվիրել աշխատանք"
   },
   "hero": {
-    "kicker": "Տッシャル և վcrusheri午後 — Երևան",
+    "kicker": "Որմնանկարներ և կտավներ — Երևան",
     "head": "MMART STUDIO",
-    "tag": "Divari,annerov uvaju, ev hamarov paytsaran.",
-    "lede": "Meq divari ev mecii divari havatsneri, kafeqneri ev biznesneri hamar. Meq enq erku kanvas oil ev acrylic, ev t-sherteqqev jacketner ev t-shirtner keviq badak:", 
-    "cta_commission": "Սvartyal",
-    "cta_work": "Vqa meqner"
+    "tag": "Պատեր, կտավներ և այն, ինչ նրանց միջև է։",
+    "lede": "Մենք որմնանկարներ ենք ստեղծում տների, սրճարանների և բիզնեսների համար։ Վաճառում ենք նաև յուղով և ակրիլով կտավներ ու ձեռքով նկարազարդում ենք ջինսե բաճկոններ և շապիկներ։",
+    "cta_commission": "Պատվիրել աշխատանք",
+    "cta_work": "Տեսնել աշխատանքները"
   },
   "murals": {
-    "kicker_template": "Տッシャル — {count} meq",
-    "head": "Տッシャル",
-    "more": "5 meq patasxanel e {count}-er. Grayin set@ e Instagram-s:"
+    "kicker_template": "Որմնանկարներ — {count} աշխատանք",
+    "head": "Որմնանկարներ",
+    "more": "Ցուցադրված է {count}-ից հինգը։ Ամբողջ հավաքածուն Instagram-ում է։"
   },
   "canvas": {
-    "kicker_template": "Կանվաս — {count} meq",
-    "head": "Կանվաս",
-    "more": "6 meq patasxanel e {count}-er. Paytsaran pataska hravogh channel qani:"
+    "kicker_template": "Կտավներ — {count} աշխատանք",
+    "head": "Կտավներ",
+    "more": "Ցուցադրված է {count}-ից վեցը։ Գնացուցակի համար գրեք մեզ։"
   },
   "clothing": {
-    "kicker_template": "Kkeviq badakq hajavakh — {count} meq",
+    "kicker_template": "Ձեռքով նկարազարդված հագուստ — {count} աշխատանք",
     "head": "Հագուստ",
-    "tshirt": "Kkeviq badakq t-shirt",
-    "tshirt_medium": "Acrylic on cotton",
-    "jacket": "Kkeviq badakq denim jacket",
-    "jacket_medium": "Acrylic on denim"
+    "tshirt": "Ձեռքով նկարազարդված շապիկ",
+    "tshirt_medium": "Ակրիլ՝ բամբակի վրա",
+    "jacket": "Ձեռքով նկարազարդված ջինսե բաճկոն",
+    "jacket_medium": "Ակրիլ՝ ջինսի վրա"
   },
   "process": {
-    "kicker": "Commission-in ete how its work",
-    "head": "4 mejts, beginning anjame.",
+    "kicker": "Ինչպես է աշխատում պատվերը",
+    "head": "Չորս քայլ՝ սկզբից մինչև վերջ։",
     "steps": [
-      { "num": "1", "head": "Conversation", "body": "Meq enq qani divari, mejme ev ureq gorq karochkutyan@ hamar. Meq enq hrevatsum ev paytari ordumner@:" },
-      { "num": "2", "head": "Sketch", "body": "Meq enq stogitsum ev paytsa. Meq enq qanakyov hrel e vor duv arir:" },
-      { "num": "3", "head": "Painting on site", "body": "Meq enq gortsum paint ev kochum divari mej. Paytani meqner haskan@ ev arav, arajin not:" },
-      { "num": "4", "head": "Finish", "body": "Meq enq seal surface ev seroveq merjob. Meq kenacq divari meknk vor hayst enq kamvats:" }
+      { "num": "1", "head": "Զրույց", "body": "Խոսում ենք պատի, սենյակի և այն մասին, ինչ ուզում եք տեսնել ամեն օր։ Խնդրում ենք լուսանկարներ և չափեր։" },
+      { "num": "2", "head": "Էսքիզ", "body": "Ուղարկում ենք էսքիզ և գին։ Փոփոխում ենք այնքան, մինչև վստահ լինեք։" },
+      { "num": "3", "head": "Նկարում ենք տեղում", "body": "Բերում ենք ներկը և նկարում պատը տեղում։ Մեծ մասը տևում է օրեր, ոչ թե շաբաթներ։" },
+      { "num": "4", "head": "Ավարտ", "body": "Ծածկում ենք մակերևույթը և հավաքում ամեն ինչ։ Մինչև հեռանալը պատը զննում ենք ձեզ հետ։" }
     ]
   },
-  "quote": "Divari-e chite hraviq e vor meq hreli e:",
+  "quote": "Պատը պետք է թվա այնպես, կարծես միշտ այնտեղ է եղել։",
   "other": {
     "kicker": "Այլ աշխատանքներ",
     "head": "Այլ գործեր"
   },
   "about": {
-    "kicker": "Studio-z gorce",
-    "head": "Jeq gorce-ay oreri mek:",
-    "p1": "MMART STUDIO e Yerevani badak artist i gorce. Meq enq qazme divari, kanvas ev teaq, ev enq oil, acrylic ev house paint, mecajneri mej:",
-    "p2": "Meqeri hamar karochakan@", 
-    "p3": "Studio-ya paytsats {murals} murals, {canvas} canvases and {clothing} pieces of clothing. Every one is painted by hand, never printed.",
-    "p4": "Meq enq take two slots per month so each wall gets full attention."
+    "kicker": "Ստուդիայի մասին",
+    "head": "Այն, ինչ պակասում է ձեր սենյակին։",
+    "p1": "MMART STUDIO-ն նկարիչների ստուդիա է Երևանում։ Աշխատում ենք պատերի, կտավի և գործվածքի վրա՝ օգտագործելով յուղաներկ, ակրիլ և շինարարական ներկ՝ կախված մակերևույթից։",
+    "p2": "Պատվերների մեծ մասը սկսվում է դատարկ պատից և կարճ զրույցից։ Նայում ենք լույսին, փողոցին և այն մարդկանց, ովքեր օգտվելու են սենյակից, ապա նկարում ենք անմիջապես մակերևույթի վրա։",
+    "p3": "Ստուդիան նկարել է {murals} որմնանկար, {canvas} կտավ և {clothing} հագուստի իր։ Ամեն ինչ նկարված է ձեռքով, երբեք տպագրված չէ։",
+    "p4": "Ամսական երկու պատվեր ենք վերցնում, որպեսզի յուրաքանչյուր պատ ստանա ամբողջ ուշադրությունը։"
   },
   "contact": {
-    "kicker": "Սvartyal",
-    "head": "Meq meknk divari-ay.",
-    "lede": "Send two photos and the size. Meq usually reply within a day.",
-    "ig": "Message on Instagram",
-    "small": "Yerevan, Armenia · Meq usually reply within a day",
-    "note": "Contact links are not set yet. Add the Instagram address at the top of the script."
+    "kicker": "Պատվիրել աշխատանք",
+    "head": "Պատմեք ձեր պատի մասին։",
+    "lede": "Ուղարկեք երկու լուսանկար և չափը։ Սովորաբար պատասխանում ենք մեկ օրվա ընթացքում։",
+    "ig": "Գրել Instagram-ում",
+    "small": "Երևան, Հայաստան · Սովորաբար պատասխանում ենք մեկ օրվա ընթացքում",
+    "note": "Կապի հղումները դեռ սահմանված չեն։"
   },
   "footer": {
     "studio": "MMART STUDIO",
-    "city": "Yerevan, Armenia",
+    "city": "Երևան, Հայաստան",
     "year": "© 2026"
   },
   "admin": {
     "title": "MMART Studio Admin",
-    "subtitle": "Manage gallery sections and upload new works.",
-    "password_label": "Admin password",
-    "login": "Enter",
-    "wrong_pw": "Incorrect password.",
-    "logout": "Logout",
+    "subtitle": "Կառավարեք պատկերասրահի բաժինները և վերբեռնեք նոր աշխատանքներ։",
+    "password_label": "Ադմինի գաղտնաբառ",
+    "login": "Մուտք",
+    "wrong_pw": "Սխալ գաղտնաբառ։",
+    "logout": "Դուրս գալ",
     "lang_en": "EN",
     "lang_hy": "HY",
-    "upload_title": "Upload new work",
-    "section": "Section",
-    "image": "Image (WebP, JPG, PNG)",
-    "caption_en": "Caption (English)",
-    "caption_hy": "Caption (Հայերեն)",
-    "upload_btn": "Upload to section",
-    "library": "Image library",
-    "delete": "Delete"
+    "upload_title": "Վերբեռնել նոր աշխատանք",
+    "section": "Բաժին",
+    "image": "Նկար (WebP, JPG, PNG)",
+    "caption_en": "Վերնագիր (անգլերեն)",
+    "caption_hy": "Վերնագիր (հայերեն)",
+    "upload_btn": "Վերբեռնել բաժին",
+    "library": "Նկարների գրադարան",
+    "delete": "Ջնջել"
   }
 }

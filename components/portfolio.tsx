@@ -61,6 +61,36 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
       .catch(() => setImages([]))
   }, [])
 
+  // Scroll reveals for sections marked data-reveal.
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"))
+    if (
+      !("IntersectionObserver" in window) ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      els.forEach((el) => el.classList.add("revealed"))
+      return
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("revealed")
+            io.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0, rootMargin: "0px 0px -40px 0px" }
+    )
+    els.forEach((el) => io.observe(el))
+    // Failsafe: never leave content hidden.
+    const failsafe = setTimeout(() => els.forEach((el) => el.classList.add("revealed")), 4000)
+    return () => {
+      io.disconnect()
+      clearTimeout(failsafe)
+    }
+  }, [])
+
   const changeLang = (next: Language) => {
     setLang(next)
     localStorage.setItem("mmart_lang", next)
@@ -245,7 +275,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </section>
 
         {/* Murals: hero + strip */}
-        <section id="murals">
+        <section id="murals" data-reveal>
           <div className="head">
             <p className="kicker">{countText("murals.kicker_template", "murals")}</p>
             <h2>{T("murals.head")}</h2>
@@ -304,7 +334,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </section>
 
         {/* Canvas: window-grid collage */}
-        <section id="canvas">
+        <section id="canvas" data-reveal>
           <div className="head">
             <p className="kicker">{countText("canvas.kicker_template", "canvas")}</p>
             <h2>{T("canvas.head")}</h2>
@@ -320,7 +350,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </section>
 
         {/* Clothing: slider */}
-        <section id="clothing">
+        <section id="clothing" data-reveal>
           <div className="head row">
             <div>
               <p className="kicker">{countText("clothing.kicker_template", "clothing")}</p>
@@ -364,7 +394,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </section>
 
         {/* Other: masonry */}
-        <section id="other">
+        <section id="other" data-reveal>
           <div className="head">
             <p className="kicker">{T("other.kicker")}</p>
             <h2>{T("other.head")}</h2>
@@ -379,12 +409,12 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </section>
 
         {/* Quote */}
-        <section className="quote">
+        <section className="quote" data-reveal>
           <blockquote>{T("quote")}</blockquote>
         </section>
 
         {/* Process */}
-        <section id="process">
+        <section id="process" data-reveal>
           <div className="head">
             <p className="kicker">{T("process.kicker")}</p>
             <h2>{T("process.head")}</h2>
@@ -402,7 +432,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </section>
 
         {/* About */}
-        <section id="about" className="about">
+        <section id="about" className="about" data-reveal>
           <div className="about-img">
             <div className="slot has">
               {other[1] && (
@@ -434,7 +464,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </section>
 
         {/* Commission / Contact with the marquee */}
-        <section id="contact" className="cta">
+        <section id="contact" className="cta" data-reveal>
           <p className="kicker">{T("contact.kicker")}</p>
           <h2>{T("contact.head")}</h2>
           <p className="hy">{HY.contact}</p>
