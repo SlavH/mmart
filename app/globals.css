@@ -58,3 +58,75 @@
     text-wrap: balance;
   }
 }
+
+@layer components {
+  .kicker {
+    @apply uppercase tracking-wider text-accent text-xs font-semibold mb-4;
+  }
+  .hy {
+    @apply text-sm text-muted-foreground mb-2;
+  }
+  .lede {
+    @apply text-lg leading-relaxed text-muted-foreground;
+  }
+  .small {
+    @apply text-xs text-muted-foreground;
+  }
+}
+
+@layer base {
+  @font-face {
+    font-family: "Cormorant";
+    src: local("Cormorant"), local("Cormorant-Regular"),
+      url("https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;1,400&display=swap")
+        format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "Noto Sans Armenian";
+    src: local("Noto Sans Armenian"),
+      url("https://fonts.googleapis.com/css2?family=Noto+Sans+Armenian:wght@400&display=swap")
+        format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+  }
+}
+
+@layer utilities {
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 700ms ease-out, transform 700ms ease-out;
+  }
+  .reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .stagger-child {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 500ms ease-out, transform 500ms ease-out;
+  }
+  .stagger-child.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .lifted {
+    transform: translateY(-6px);
+    transition: transform 250ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal,
+    .stagger-child {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+    .lifted {
+      transform: none;
+    }
+  }
+}
