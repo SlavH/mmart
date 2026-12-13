@@ -6,6 +6,7 @@
 import { useEffect, useMemo, useState } from "react"
 import { EdgeBlurMarqueeHero } from "@/components/hero/edge-blur-marquee-hero"
 import { WindowGrid } from "@/components/ui/window-grid"
+import CardsRotateSlider from "@/components/ui/cards-rotate-slider"
 import { t, type Language } from "@/lib/translations"
 import enJson from "@/i18n/en.json"
 import hyJson from "@/i18n/hy.json"
@@ -48,7 +49,6 @@ const HY = {
 export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const [lang, setLang] = useState<Language>("en")
   const [menuOpen, setMenuOpen] = useState(false)
-  const [muralHeroIdx, setMuralHeroIdx] = useState(0)
   const [clothIdx, setClothIdx] = useState(0)
 
   useEffect(() => {
@@ -159,8 +159,13 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   }, [canvas, lang])
 
   const heroImg = murals[0]
-  const muralStrip = murals.slice(1, 11)
-  const muralFeatured = murals[muralHeroIdx] || murals[0]
+
+  // Murals rotate-slider cards. A capped subset keeps the pinned track a
+  // reasonable length (each card adds ~43vw of horizontal travel).
+  const muralSliderItems = useMemo(
+    () => murals.slice(0, 16).map((img) => ({ src: DATA_ROOT + img.file, text: undefined })),
+    [murals]
+  )
 
   const visibleClothing = 2
   const maxCloth = Math.max(0, clothing.length - visibleClothing)
@@ -274,62 +279,14 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           </div>
         </section>
 
-        {/* Murals: hero + strip */}
+        {/* Murals: pinned rotate slider (captions off) */}
         <section id="murals" data-reveal>
           <div className="head">
             <p className="kicker">{countText("murals.kicker_template", "murals")}</p>
             <h2>{T("murals.head")}</h2>
             <p className="hy">{HY.murals}</p>
           </div>
-          <div className="mural-hero-strip">
-            <div className="mural-hero">
-              <div className="slot has">
-                {muralFeatured && (
-                  <img
-                    className={`gallery-img ${portrait(muralFeatured) ? "r45" : ""}`}
-                    src={DATA_ROOT + muralFeatured.file}
-                    alt={cap(muralFeatured) || muralFeatured.file}
-                    loading="lazy"
-                    width={muralFeatured.w}
-                    height={muralFeatured.h}
-                  />
-                )}
-              </div>
-            </div>
-            <div className="mural-strip">
-              <div className="strip-track">
-                {muralStrip.map((img, idx) => (
-                  <figure
-                    key={img.file}
-                    className={muralHeroIdx === idx + 1 ? "active" : ""}
-                    onClick={() => setMuralHeroIdx(idx + 1)}
-                  >
-                    {imgSlot(img)}
-                  </figure>
-                ))}
-              </div>
-              <button
-                className="strip-arrow strip-prev"
-                aria-label="Previous"
-                onClick={() => {
-                  const el = document.querySelector(".strip-track")
-                  if (el) el.scrollBy({ left: -el.clientWidth * 0.85, behavior: "smooth" })
-                }}
-              >
-                ‹
-              </button>
-              <button
-                className="strip-arrow strip-next"
-                aria-label="Next"
-                onClick={() => {
-                  const el = document.querySelector(".strip-track")
-                  if (el) el.scrollBy({ left: el.clientWidth * 0.85, behavior: "smooth" })
-                }}
-              >
-                ›
-              </button>
-            </div>
-          </div>
+          <CardsRotateSlider images={muralSliderItems} showCaptions={false} />
           <p className="more">{countText("murals.more", "murals")}</p>
         </section>
 
