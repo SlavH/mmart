@@ -7,6 +7,8 @@ import { useEffect, useMemo, useState } from "react"
 import { EdgeBlurMarqueeHero } from "@/components/hero/edge-blur-marquee-hero"
 import { WindowGrid } from "@/components/ui/window-grid"
 import CardsRotateSlider from "@/components/ui/cards-rotate-slider"
+import { StaggerTestimonials } from "@/components/ui/stagger-testimonials"
+import { SiteFooter } from "@/components/ui/hexui-footer-4"
 import { t, type Language } from "@/lib/translations"
 import enJson from "@/i18n/en.json"
 import hyJson from "@/i18n/hy.json"
@@ -49,7 +51,6 @@ const HY = {
 export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const [lang, setLang] = useState<Language>("en")
   const [menuOpen, setMenuOpen] = useState(false)
-  const [clothIdx, setClothIdx] = useState(0)
 
   useEffect(() => {
     const stored = localStorage.getItem("mmart_lang") as Language | null
@@ -103,7 +104,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
 
   const murals = useMemo(() => byCat("murals").filter(portrait).sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
   const canvas = useMemo(() => byCat("canvas").filter(portrait).sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
-  const clothing = useMemo(() => byCat("clothing").filter(portrait).sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
+  const clothing = useMemo(() => byCat("clothing").sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
   const other = useMemo(() => byCat("other").sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
 
   const counts = useMemo(() => {
@@ -167,9 +168,20 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     [murals]
   )
 
-  const visibleClothing = 2
-  const maxCloth = Math.max(0, clothing.length - visibleClothing)
-  const clothVisible = clothing.slice(clothIdx, clothIdx + visibleClothing)
+
+  // Clothing cards: artwork image + short caption line.
+  const clothingCardItems = useMemo(
+    () =>
+      clothing.map((img) => {
+        const caption = cap(img).split("\n")[0].slice(0, 90)
+        const date = img.date || ""
+        return {
+          image: DATA_ROOT + img.file,
+          by: [caption, date].filter(Boolean).join(" · "),
+        }
+      }),
+    [clothing, lang]
+  )
 
 
   // Stable identity across renders: WindowGrid reverts and restarts its GSAP
@@ -306,7 +318,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <p className="more">{countText("canvas.more", "canvas")}</p>
         </section>
 
-        {/* Clothing: slider */}
+        {/* Clothing: horizontally scrollable card row */}
         <section id="clothing" data-reveal>
           <div className="head row">
             <div>
@@ -315,39 +327,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
               <p className="hy">{HY.clothing}</p>
             </div>
           </div>
-          <div className="lookbook-slider">
-            <div className="slider-track">
-              {clothVisible.map((img, i) => (
-                <figure key={img.file} className={i === 0 ? "center" : ""}>
-                  {imgSlot(img)}
-                  {captionHtml(img)}
-                </figure>
-              ))}
-            </div>
-            <button
-              className="slider-arrow slider-prev"
-              aria-label="Previous"
-              onClick={() => setClothIdx((v) => Math.max(0, v - visibleClothing))}
-            >
-              ‹
-            </button>
-            <button
-              className="slider-arrow slider-next"
-              aria-label="Next"
-              onClick={() => setClothIdx((v) => Math.min(maxCloth, v + visibleClothing))}
-            >
-              ›
-            </button>
-            <div className="slider-dots">
-              {Array.from({ length: Math.ceil(clothing.length / visibleClothing) }).map((_, d) => (
-                <button
-                  key={d}
-                  className={`slider-dot${Math.floor(clothIdx / visibleClothing) === d ? " active" : ""}`}
-                  onClick={() => setClothIdx(d * visibleClothing)}
-                />
-              ))}
-            </div>
-          </div>
+          <StaggerTestimonials items={clothingCardItems} autoplayMs={7000} />
         </section>
 
         {/* Other: masonry */}
@@ -377,15 +357,13 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             <h2>{T("process.head")}</h2>
             <p className="hy">{HY.process}</p>
           </div>
-          <ol className="steps">
-            {stepList.map((s) => (
-              <li key={s.num}>
-                <span className="num">{s.num}</span>
-                <h3>{s.head}</h3>
-                <p>{s.body}</p>
-              </li>
-            ))}
-          </ol>
+          <StaggerTestimonials
+            items={stepList.map((s) => ({
+              testimonial: s.body,
+              by: `${s.num} · ${s.head}`,
+            }))}
+            autoplayMs={7000}
+          />
         </section>
 
         {/* About */}
@@ -460,11 +438,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </section>
       </main>
 
-      <footer>
-        <span>{T("footer.studio")}</span>
-        <span>{T("footer.city")}</span>
-        <span>{T("footer.year")}</span>
-      </footer>
+      <SiteFooter />
     </>
   )
 }

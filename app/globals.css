@@ -4,31 +4,33 @@
 
 @layer base {
   :root {
-    --background: 14 10 10;
-    --foreground: 238 238 230;
-    --card: 28 21 20;
-    --card-foreground: 238 238 230;
-    --popover: 28 21 20;
-    --popover-foreground: 238 238 230;
-    --primary: 224 105 74;
-    --primary-foreground: 0 0 0;
-    --secondary: 28 21 20;
-    --secondary-foreground: 238 238 230;
-    --muted: 28 21 20;
-    --muted-foreground: 171 169 168;
-    --accent: 224 105 74;
-    --accent-foreground: 0 0 0;
-    --destructive: 224 105 74;
-    --destructive-foreground: 238 238 230;
-    --border: rgba(238, 238, 230, 0.25);
-    --input: rgba(238, 238, 230, 0.25);
-    --ring: 224 105 74;
+    /* HSL channel values (h s% l%) so hsl(var(--token)) resolves correctly.
+       Palette: bone #0e0a0a, ink #eeeee6, accent #e0694a, slot #1c1514. */
+    --background: 0 16.7% 4.7%;
+    --foreground: 60 19% 91.8%;
+    --card: 7.5 16.7% 9.4%;
+    --card-foreground: 60 19% 91.8%;
+    --popover: 7.5 16.7% 9.4%;
+    --popover-foreground: 60 19% 91.8%;
+    --primary: 12.4 70.8% 58.4%;
+    --primary-foreground: 0 0% 0%;
+    --secondary: 7.5 16.7% 9.4%;
+    --secondary-foreground: 60 19% 91.8%;
+    --muted: 7.5 16.7% 9.4%;
+    --muted-foreground: 20 1.8% 66.5%;
+    --accent: 12.4 70.8% 58.4%;
+    --accent-foreground: 0 0% 0%;
+    --destructive: 12.4 70.8% 58.4%;
+    --destructive-foreground: 60 19% 91.8%;
+    --border: 40 2% 26%;
+    --input: 40 2% 26%;
+    --ring: 12.4 70.8% 58.4%;
     --radius: 0.5rem;
   }
 
   .dark {
-    --background: 14 10 10;
-    --foreground: 238 238 230;
+    --background: 0 16.7% 4.7%;
+    --foreground: 60 19% 91.8%;
   }
 }
 
