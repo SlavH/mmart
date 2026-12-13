@@ -5,6 +5,7 @@
 
 import { useEffect, useMemo, useState } from "react"
 import { EdgeBlurMarqueeHero } from "@/components/hero/edge-blur-marquee-hero"
+import { WindowGrid } from "@/components/ui/window-grid"
 import { t, type Language } from "@/lib/translations"
 import enJson from "@/i18n/en.json"
 import hyJson from "@/i18n/hy.json"
@@ -290,24 +291,23 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <p className="more">{countText("murals.more", "murals")}</p>
         </section>
 
-        {/* Canvas: editorial */}
+        {/* Canvas: window-grid collage */}
         <section id="canvas">
           <div className="head">
             <p className="kicker">{countText("canvas.kicker_template", "canvas")}</p>
             <h2>{T("canvas.head")}</h2>
             <p className="hy">{HY.canvas}</p>
           </div>
-          <div className="editorial-grid">
-            {canvasEditorial.map((img, i) => {
-              const align = i % 2 === 0 ? "left" : "right"
-              return (
-                <div className="editorial-item" key={img.file}>
-                  <div className={`editorial-img ${align}`}>{imgSlot(img)}</div>
-                  <div className={`editorial-caption ${align}`}>{captionHtml(img)}</div>
-                </div>
-              )
-            })}
-          </div>
+          <WindowGrid
+            items={canvasEditorial.map((img) => ({
+              src: DATA_ROOT + img.file,
+              alt: cap(img) || img.file,
+              title: cap(img) || img.file,
+            }))}
+            start={0.26}
+            duration={1.4}
+            className="text-[var(--ink)]"
+          />
           <p className="more">{countText("canvas.more", "canvas")}</p>
         </section>
 
