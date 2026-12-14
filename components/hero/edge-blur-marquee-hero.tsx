@@ -363,8 +363,18 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
     const img = new Image()
     img.crossOrigin = "anonymous"
     img.decoding = "async"
-    img.onload = () => resolve(img)
+    // A slow picture must not hold the whole atlas hostage.
+    const timer = setTimeout(() => {
+      img.onload = null
+      img.onerror = null
+      resolve(null)
+    }, 12000)
+    img.onload = () => {
+      clearTimeout(timer)
+      resolve(img)
+    }
     img.onerror = () => {
+      clearTimeout(timer)
       warnOnce("img:" + src, "Image failed to load (check the URL and CORS): " + src)
       resolve(null)
     }

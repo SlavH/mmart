@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useEffect, useMemo, useRef, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 
 /**
  * Text reveal animations ported from solennefragrance.com
@@ -8,8 +8,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react"
  * - "roll": the SOLENNE wordmark effect. Every character sits in an
  *   overflow-hidden mask with a duplicate parked below it; on activation both
  *   copies slide up by -110% with a springy ease, so each letter rolls out of
- *   the mask while a fresh one rolls in. Staggered 40ms per character in a
- *   scattered order.
+ *   the mask while a fresh one rolls in. Staggered 40ms per character, left to right.
  * - "fade": the "Made in Florida" effect. Characters fade in while rising
  *   90% of their height, on a damped-spring curve, staggered per character.
  *
@@ -36,25 +35,6 @@ export interface TextRevealProps extends Omit<React.HTMLAttributes<HTMLElement>,
   afterPreloader?: boolean
 }
 
-/** Deterministic scattered stagger order, like SOLENNE's shuffled --order. */
-function scatter(n: number): number[] {
-  const idx = Array.from({ length: n }, (_, i) => i)
-  let seed = 987654321
-  const rand = () => {
-    seed = (seed * 16807) % 2147483647
-    return seed / 2147483647
-  }
-  for (let i = n - 1; i > 0; i--) {
-    const j = Math.floor(rand() * (i + 1))
-    const tmp = idx[i]
-    idx[i] = idx[j]
-    idx[j] = tmp
-  }
-  const rank = new Array<number>(n)
-  idx.forEach((original, r) => (rank[original] = r))
-  return rank
-}
-
 export function TextReveal({
   text,
   lines,
@@ -73,7 +53,6 @@ export function TextReveal({
   const lineList: TextRevealLine[] = lines ?? [text ?? ""]
   const plain = lineList.map((l) => (typeof l === "string" ? l : l.text)).join(" ")
   const charCount = Array.from(plain.replace(/\s/g, "")).length
-  const orders = useMemo(() => scatter(charCount), [charCount])
 
   const stag = stagger ?? (mode === "roll" ? 40 : Math.min(44, 1400 / Math.max(1, charCount)))
   const dur = duration ?? (mode === "roll" ? 900 : 333)
@@ -121,7 +100,8 @@ export function TextReveal({
           return (
             <span key={pi} className="tr-word">
               {Array.from(part).map((ch, ci) => {
-                const o = orders[gi++] ?? gi
+                // Left to right: each character is staggered after the previous one.
+                const o = gi++
                 return mode === "roll" ? (
                   <span key={ci} className="tr-char" style={{ ["--o" as string]: o } as React.CSSProperties}>
                     <span className="tr-item">{ch}</span>

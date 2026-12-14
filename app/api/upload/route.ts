@@ -6,6 +6,7 @@ import {
   removeCatalogEntry,
   uploadImage,
 } from "@/lib/store"
+import { variantPath } from "@/lib/images"
 
 export const dynamic = "force-dynamic"
 
@@ -62,6 +63,7 @@ export async function POST(req: Request) {
       const caption_en = (formData.get("caption_en") as string) || ""
       const caption_hy = (formData.get("caption_hy") as string) || ""
       const file = formData.get("image") as File | null
+      const thumb = formData.get("thumb") as File | null
 
       if (action !== "upload" || !section || !file) {
         return json({ ok: false, error: "Missing section or image" }, 400)
@@ -70,6 +72,14 @@ export async function POST(req: Request) {
       // Store the image (already WebP 90% from the browser) under uploads/.
       const objectPath = `uploads/${Date.now()}.webp`
       const stored = await uploadImage(file, objectPath)
+      // Small variant used by the collages and cards; a failure here is not fatal.
+      if (thumb) {
+        try {
+          await uploadImage(thumb, variantPath(objectPath, 640))
+        } catch {
+          // variant is an optimisation only
+        }
+      }
 
       const entry = {
         id: stored,
@@ -117,10 +127,13 @@ export async function DELETE(req: Request) {
     const entry = catalog.find((e) => e.id === id)
 
     if (entry) {
-      try {
-        await deleteImage(entry.file)
-      } catch {
-        // Object may already be gone; still clean the catalog.
+      // Remove the original and its small variants.
+      for (const path of [entry.file, variantPath(entry.file, 640), variantPath(entry.file, 960)]) {
+        try {
+          await deleteImage(path)
+        } catch {
+          // Object may already be gone; still clean the catalog.
+        }
       }
     }
 

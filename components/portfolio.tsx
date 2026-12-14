@@ -15,7 +15,7 @@ import { SitePreloader } from "@/components/site-preloader"
 import { SiteHeader } from "@/components/site-header"
 import { usePaintMask } from "@/lib/use-paint-mask"
 import { t, type Language } from "@/lib/translations"
-import { imgSrc } from "@/lib/images"
+import { imgSrc, imgVariant } from "@/lib/images"
 
 interface Img {
   id: string
@@ -168,7 +168,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     if (!list.length) return []
     const rows: { src: string; alt?: string }[][] = [[], [], []]
     list.forEach((img, i) => {
-      rows[i % 3].push({ src: imgSrc(img.file), alt: cap(img) })
+      rows[i % 3].push({ src: imgVariant(img.file, 640), alt: cap(img) })
     })
     return rows
   }, [canvas, lang])
@@ -188,7 +188,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         const caption = cap(img).split("\n")[0].slice(0, 90)
         const date = img.date || ""
         return {
-          image: imgSrc(img.file),
+          image: imgVariant(img.file, 640),
           by: [caption, date].filter(Boolean).join(" · "),
         }
       }),
@@ -202,7 +202,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const windowItems = useMemo(
     () =>
       canvas.slice(0, 16).map((img) => ({
-        src: imgSrc(img.file),
+        src: imgVariant(img.file, 960),
         alt: cap(img),
         title: cap(img),
       })),
@@ -216,7 +216,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const parallaxItems = useMemo(
     () =>
       other.slice(0, 30).map((img) => ({
-        src: imgSrc(img.file),
+        src: imgVariant(img.file, 640),
         alt: cap(img),
         aspect: img.w && img.h ? img.w / img.h : undefined,
       })),

@@ -16,6 +16,7 @@ interface UploadFormProps {
   lang: "en" | "hy" | "ru"
   onUpload: (
     file: File,
+    thumb: File | null,
     section: string,
     captionEn: string,
     captionHy: string
@@ -28,6 +29,32 @@ const SECTIONS = [
   { value: "clothing", label: "Clothing" },
   { value: "other", label: "Other" },
 ]
+
+/** Re-encodes an image as WebP, scaled down to maxWidth. */
+async function toWebp(file: File, maxWidth: number, quality: number): Promise<File | null> {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement | null>((resolve) => {
+      const i = new Image()
+      i.onload = () => resolve(i)
+      i.onerror = () => resolve(null)
+      i.src = url
+    })
+    if (!img) return null
+    const scale = Math.min(1, maxWidth / img.naturalWidth)
+    const canvas = document.createElement("canvas")
+    canvas.width = Math.round(img.naturalWidth * scale)
+    canvas.height = Math.round(img.naturalHeight * scale)
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return null
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, "image/webp", quality))
+    if (!blob) return null
+    return new File([blob], "image.webp", { type: "image/webp" })
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
 
 export function UploadForm({ lang, onUpload }: UploadFormProps) {
   const [file, setFile] = React.useState<File | null>(null)
@@ -55,9 +82,13 @@ export function UploadForm({ lang, onUpload }: UploadFormProps) {
       return
     }
     setSubmitting(true)
-    setStatus("Uploading…")
+    setStatus("Preparing…")
     try {
-      await onUpload(file, section, captionEn, captionHy)
+      // WebP at 90% for the gallery, plus a 640px copy the small collages use.
+      const main = (await toWebp(file, 2000, 0.9)) ?? file
+      const thumb = await toWebp(file, 640, 0.82)
+      setStatus("Uploading…")
+      await onUpload(main, thumb, section, captionEn, captionHy)
       setStatus("Uploaded successfully.")
       setFile(null)
       setPreviewUrl(null)

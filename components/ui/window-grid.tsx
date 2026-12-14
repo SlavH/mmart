@@ -74,6 +74,7 @@ export function WindowGrid({ items, start = 0.26, duration = 1.4, className = ""
           const { three, two, motion } = ctx.conditions as { three: boolean; two: boolean; motion: boolean };
           if (!motion) return;
           const key = three ? "three" : two ? "two" : "one";
+          const triggers: { st: ScrollTrigger; play: () => void }[] = [];
           frames.forEach((el) => {
             const origin = el.dataset[key] === "right" ? "100% 100%" : "0% 100%";
             const pane = el.firstElementChild as HTMLElement;
@@ -107,7 +108,7 @@ export function WindowGrid({ items, start = 0.26, duration = 1.4, className = ""
             // bottom 15% down from the top on the way back up, so you see it open either way.
             // onRefresh also opens it when the page loads already scrolled inside the section (the browser restores
             // the scroll position after these triggers are created, so no enter event would ever fire).
-            ScrollTrigger.create({
+            const st = ScrollTrigger.create({
               trigger: el,
               start: "top 85%",
               end: "bottom 15%",
@@ -117,11 +118,21 @@ export function WindowGrid({ items, start = 0.26, duration = 1.4, className = ""
                 if (self.isActive) play();
               },
             });
+            triggers.push({ st, play });
             // Shuts again only once the picture is fully off the screen, out of sight, ready to open next time.
             ScrollTrigger.create({ trigger: el, start: "top bottom", end: "bottom top", onLeave: reset, onLeaveBack: reset });
           });
           // Recalculate once everything is mounted so a restored scroll position is taken into account.
           ScrollTrigger.refresh();
+          // Browsers restore the scroll position late and images shift the layout while
+          // loading; re-open anything that is in view but missed its enter event.
+          const openActive = () => triggers.forEach(({ st, play }) => { if (st.isActive) play(); });
+          const timers = [250, 900, 2200].map((ms) => setTimeout(openActive, ms));
+          window.addEventListener("load", openActive);
+          return () => {
+            timers.forEach(clearTimeout);
+            window.removeEventListener("load", openActive);
+          };
         },
       );
     },

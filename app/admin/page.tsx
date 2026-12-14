@@ -34,6 +34,7 @@ export default function AdminPage() {
 
   const handleUpload = async (
     file: File,
+    thumb: File | null,
     section: string,
     captionEn: string,
     captionHy: string
@@ -44,6 +45,7 @@ export default function AdminPage() {
     formData.append("caption_en", captionEn)
     formData.append("caption_hy", captionHy)
     formData.append("image", file)
+    if (thumb) formData.append("thumb", thumb)
 
     const res = await fetch("/api/upload", {
       method: "POST",
