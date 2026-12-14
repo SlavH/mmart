@@ -102,9 +102,23 @@ section { padding: 96px var(--m) 0; }
   position: absolute;
   inset: -22% 0;
   z-index: 0;
-  background: url("/hero-bg.jpg") center / cover no-repeat;
+  background: #0e0a0a;
+  overflow: hidden;
   will-change: transform;
   pointer-events: none;
+}
+/* The idle animation fills the layer like the old cover image. */
+.hero-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Reduced motion: no video, just the artwork still. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-video { display: none; }
+  .hero-bg { background: url("/hero-idle-poster.jpg") center / cover no-repeat; }
 }
 /* Soft dark veil so the text stays readable on the artwork */
 .hero::before {

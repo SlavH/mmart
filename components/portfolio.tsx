@@ -99,7 +99,11 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   useEffect(() => {
     const bg = heroBgRef.current
     if (!bg) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    // Reduced motion: keep the still poster, don't run the idle video.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      bg.querySelector("video")?.pause()
+      return
+    }
     let raf = 0
     const update = () => {
       raf = 0
@@ -243,7 +247,23 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </svg>
         {/* Hero */}
         <section className="hero">
-          <div ref={heroBgRef} className="hero-bg" aria-hidden="true" />
+          <div ref={heroBgRef} className="hero-bg" aria-hidden="true">
+            {/* Idle animation of the hero artwork; the poster keeps the first
+                frame visible while it loads and for reduced-motion visitors. */}
+            <video
+              className="hero-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              poster="/hero-idle-poster.jpg"
+              tabIndex={-1}
+              disablePictureInPicture
+            >
+              <source src="/hero-idle.mp4" type="video/mp4" />
+            </video>
+          </div>
           <div className="hero-text">
             <TextReveal as="p" className="kicker" mode="fade" text={T("hero.kicker")} afterPreloader />
             <TextReveal as="h1" mode="roll" lines={["MMART", "STUDIO"]} afterPreloader />
