@@ -38,16 +38,6 @@ const esc = (s?: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
 
-/* Correct Armenian subtitles for the .hy lines */
-const HY = {
-  hero: "Պատեր, կտավներ և այն, ինչ նրանց միջև է։",
-  murals: "Որմնանկարներ",
-  canvas: "Կտավներ",
-  clothing: "Ձեռքով ներկված հագուստ",
-  about: "Ստուդիայի մասին",
-}
-
-
 export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const [lang, setLang] = useState<Language>("en")
   const heroBgRef = useRef<HTMLDivElement>(null)
@@ -268,7 +258,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             <TextReveal as="p" className="kicker" mode="fade" text={T("hero.kicker")} afterPreloader />
             <TextReveal as="h1" mode="roll" lines={["MMART", "STUDIO"]} afterPreloader />
             <TextReveal as="p" className="tag" mode="fade" text={T("hero.tag")} afterPreloader />
-            {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.hero} afterPreloader />}
             <TextReveal as="p" className="lede" mode="fade" text={T("hero.lede")} afterPreloader />
             <div className="actions">
               <a ref={heroCtaRef} className="painted-btn painted-btn--gold" href="#contact">
@@ -285,7 +274,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <div className="head">
             <TextReveal as="p" className="kicker" mode="fade" text={countText("murals.kicker_template", "murals")} />
             <TextReveal as="h2" mode="roll" text={T("murals.head")} />
-            {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.murals} />}
           </div>
           <CardsRotateSlider images={muralSliderItems} showCaptions={false} />
         </section>
@@ -295,7 +283,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <div className="head">
             <TextReveal as="p" className="kicker" mode="fade" text={countText("canvas.kicker_template", "canvas")} />
             <TextReveal as="h2" mode="roll" text={T("canvas.head")} />
-            {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.canvas} />}
           </div>
           <WindowGrid
             items={windowItems}
@@ -311,7 +298,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             <div>
               <TextReveal as="p" className="kicker" mode="fade" text={countText("clothing.kicker_template", "clothing")} />
               <TextReveal as="h2" mode="roll" text={T("clothing.head")} />
-              {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.clothing} />}
             </div>
           </div>
           <StaggerTestimonials items={clothingCardItems} autoplayMs={7000} />

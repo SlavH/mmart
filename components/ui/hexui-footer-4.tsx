@@ -332,11 +332,10 @@ const currentYear = new Date().getFullYear()
 export function SiteFooter() {
   return (
     <footer className="w-full border-t border-border">
-      <div className="mx-auto text-muted-foreground max-w-7xl px-8 py-2 md:py-4 xl:py-5">
-        <div className="flex flex-col items-center md:flex-row md:items-center md:justify-between gap-8 sm:gap-12">
-          {/* Signature sits in the middle on desktop; `md:contents` lets its children
-              participate in the footer's flex order (1 = copyright, 2 = signature, 3 = sns). */}
-          <div className="order-1 text-secondary-foreground md:order-2">
+      <div className="mx-auto text-muted-foreground max-w-7xl px-8 py-4 md:py-4 xl:py-5">
+        <div className="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between md:gap-12">
+          {/* Signature: left on desktop, top on mobile. */}
+          <div className="order-1 text-secondary-foreground">
             {/* 
                This signature is for the Spell UI.
                Please refer to the link below for instructions on how to install and use it.
@@ -349,25 +348,24 @@ export function SiteFooter() {
               className="h-auto max-w-full"
             />
           </div>
-          <div className="order-2 flex w-full items-center justify-between md:contents">
-            <p className="text-sm md:order-1">© {currentYear}</p>
-
-            <div className="md:order-3 flex flex-col items-center gap-2 md:items-end">
-              <NavSns links={socialLinks} />
-              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm md:justify-end">
-                {contactLinks.map(({ href, label, Icon }) => (
-                  <a
-                    key={href}
-                    href={href}
-                    className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-                  >
-                    {Icon ? <Icon size={14} aria-hidden="true" /> : null}
-                    <span>{label}</span>
-                  </a>
-                ))}
-              </div>
+          {/* Contact + socials: right on desktop, directly under the signature on mobile. */}
+          <div className="order-2 flex flex-col items-start gap-2 md:order-3 md:items-end">
+            <NavSns links={socialLinks} />
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm md:justify-end">
+              {contactLinks.map(({ href, label, Icon }) => (
+                <a
+                  key={href}
+                  href={href}
+                  className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                >
+                  {Icon ? <Icon size={14} aria-hidden="true" /> : null}
+                  <span>{label}</span>
+                </a>
+              ))}
             </div>
           </div>
+          {/* Copyright last on mobile, centred between signature and links on desktop. */}
+          <p className="order-3 text-sm md:order-2">© {currentYear}</p>
         </div>
       </div>
     </footer>
