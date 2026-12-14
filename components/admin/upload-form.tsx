@@ -10,18 +10,16 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { adminT, SECTION_KEYS } from "@/components/admin/admin-i18n"
+import type { Language } from "@/lib/translations"
 
 interface UploadFormProps {
+  lang: Language
   /** Called once at least one file has been uploaded. */
   onUploaded: () => void
 }
 
-const SECTIONS = [
-  { value: "murals", label: "Murals" },
-  { value: "canvas", label: "Canvas" },
-  { value: "clothing", label: "Clothing" },
-  { value: "other", label: "Other" },
-]
+const SECTIONS = ["murals", "canvas", "clothing", "other"]
 
 type JobStatus = "queued" | "preparing" | "uploading" | "done" | "error"
 
@@ -79,7 +77,7 @@ function xhrUpload(form: FormData, onProgress: (pct: number) => void): Promise<v
   })
 }
 
-export function UploadForm({ onUploaded }: UploadFormProps) {
+export function UploadForm({ lang, onUploaded }: UploadFormProps) {
   const [jobs, setJobs] = React.useState<Job[]>([])
   const [section, setSection] = React.useState("murals")
   const [captionEn, setCaptionEn] = React.useState("")
@@ -124,7 +122,7 @@ export function UploadForm({ onUploaded }: UploadFormProps) {
         patch(job.id, { status: "done", pct: 100 })
         uploaded++
       } catch (err) {
-        patch(job.id, { status: "error", error: err instanceof Error ? err.message : "Upload failed" })
+        patch(job.id, { status: "error", error: err instanceof Error ? err.message : adminT(lang, "failed") })
       }
     }
     setBusy(false)
@@ -132,6 +130,16 @@ export function UploadForm({ onUploaded }: UploadFormProps) {
   }
 
   const pending = jobs.filter((j) => j.status === "queued" || j.status === "error").length
+  const jobLabel = (job: Job) =>
+    job.status === "done"
+      ? "✓"
+      : job.status === "error"
+        ? "✕"
+        : job.status === "uploading"
+          ? job.pct + "%"
+          : job.status === "preparing"
+            ? adminT(lang, "preparing")
+            : adminT(lang, "queued")
 
   return (
     <form
@@ -151,18 +159,18 @@ export function UploadForm({ onUploaded }: UploadFormProps) {
         (dragging ? "border-[var(--acc)]" : "border-border")
       }
     >
-      <h2 className="text-2xl font-normal uppercase tracking-tight">Upload new work</h2>
+      <h2 className="text-2xl font-normal uppercase tracking-tight">{adminT(lang, "uploadHead")}</h2>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">Section</label>
+        <label className="text-sm font-medium">{adminT(lang, "section")}</label>
         <Select value={section} onValueChange={setSection}>
           <SelectTrigger className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             {SECTIONS.map((s) => (
-              <SelectItem key={s.value} value={s.value}>
-                {s.label}
+              <SelectItem key={s} value={s}>
+                {adminT(lang, SECTION_KEYS[s])}
               </SelectItem>
             ))}
           </SelectContent>
@@ -170,13 +178,13 @@ export function UploadForm({ onUploaded }: UploadFormProps) {
       </div>
 
       <div className="space-y-2">
-        <label className="text-sm font-medium">Images (WebP, JPG, PNG)</label>
+        <label className="text-sm font-medium">{adminT(lang, "imagesLabel")}</label>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
           className="w-full rounded-lg border border-dashed border-border px-4 py-8 text-sm text-muted-foreground transition-colors hover:border-[var(--acc)] hover:text-foreground"
         >
-          Drop images here or click to choose (several at once works)
+          {adminT(lang, "dropHint")}
         </button>
         <input
           ref={inputRef}
@@ -195,9 +203,7 @@ export function UploadForm({ onUploaded }: UploadFormProps) {
               <li key={job.id} className="rounded-md border border-border px-3 py-2 text-xs">
                 <div className="flex items-center justify-between gap-3">
                   <span className="truncate">{job.file.name}</span>
-                  <span className="shrink-0 text-muted-foreground">
-                    {job.status === "done" ? "✓" : job.status === "error" ? "✕" : job.status === "uploading" ? job.pct + "%" : job.status}
-                  </span>
+                  <span className="shrink-0 text-muted-foreground">{jobLabel(job)}</span>
                 </div>
                 {job.status === "uploading" && (
                   <div className="mt-1 h-1 w-full overflow-hidden rounded bg-white/10">
@@ -213,17 +219,31 @@ export function UploadForm({ onUploaded }: UploadFormProps) {
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="space-y-2">
-          <label className="text-sm font-medium">Caption (English)</label>
-          <Textarea value={captionEn} onChange={(e) => setCaptionEn(e.target.value)} placeholder="e.g. 60x45 oil canvas — $200" rows={2} />
+          <label className="text-sm font-medium">{adminT(lang, "captionEn")}</label>
+          <Textarea
+            value={captionEn}
+            onChange={(e) => setCaptionEn(e.target.value)}
+            placeholder={adminT(lang, "captionEnPlaceholder")}
+            rows={2}
+          />
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium">Caption (Հայերեն)</label>
-          <Textarea value={captionHy} onChange={(e) => setCaptionHy(e.target.value)} placeholder="Որոշակի հայերեն նկարագրություն" rows={2} />
+          <label className="text-sm font-medium">{adminT(lang, "captionHy")}</label>
+          <Textarea
+            value={captionHy}
+            onChange={(e) => setCaptionHy(e.target.value)}
+            placeholder={adminT(lang, "captionHyPlaceholder")}
+            rows={2}
+          />
         </div>
       </div>
 
       <Button type="submit" className="w-full" disabled={busy || !pending}>
-        {busy ? "Uploading…" : pending ? `Upload ${pending} image${pending > 1 ? "s" : ""}` : "Upload to section"}
+        {busy
+          ? adminT(lang, "uploadingEllipsis")
+          : pending
+            ? adminT(lang, "uploadButton") + ` (${pending})`
+            : adminT(lang, "uploadButton")}
       </Button>
     </form>
   )

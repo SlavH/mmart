@@ -45,7 +45,6 @@ const HY = {
   canvas: "Կտավներ",
   clothing: "Ձեռքով ներկված հագուստ",
   about: "Ստուդիայի մասին",
-  contact: "Կապվեք մեզ հետ։",
 }
 
 
@@ -371,8 +370,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         {/* Commission / Contact with the marquee */}
         <section id="contact" className="cta" data-reveal>
           <TextReveal as="p" className="kicker" mode="fade" text={T("contact.kicker")} />
-          <TextReveal as="h2" mode="roll" text={T("contact.head")} />
-          {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.contact} />}
           <div style={{ height: 420, margin: "40px 0 8px", position: "relative", overflow: "hidden" }}>
             <EdgeBlurMarqueeHero
               rowImages={rowImages}

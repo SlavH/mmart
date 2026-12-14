@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { imgVariant } from "@/lib/images"
+import { adminT, SECTION_KEYS } from "@/components/admin/admin-i18n"
+import type { Language } from "@/lib/translations"
 
 interface CatalogImage {
   id: string
@@ -16,13 +18,14 @@ interface CatalogImage {
 }
 
 interface ImageListProps {
+  lang: Language
   /** Bump to reload the library (e.g. after an upload). */
   refreshKey?: number
 }
 
 const SECTIONS = ["murals", "canvas", "clothing", "other"]
 
-export function ImageList({ refreshKey = 0 }: ImageListProps) {
+export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
   const [images, setImages] = React.useState<CatalogImage[]>([])
   const [loading, setLoading] = React.useState(true)
   const [search, setSearch] = React.useState("")
@@ -76,9 +79,9 @@ export function ImageList({ refreshKey = 0 }: ImageListProps) {
     try {
       const res = await fn()
       const data = await res.json().catch(() => ({}))
-      if (!data.ok) alert(data.error || "Something went wrong")
+      if (!data.ok) alert(data.error || adminT(lang, "nothingHappened"))
     } catch {
-      alert("Something went wrong")
+      alert(adminT(lang, "nothingHappened"))
     } finally {
       setBusy(false)
       await load()
@@ -87,7 +90,10 @@ export function ImageList({ refreshKey = 0 }: ImageListProps) {
 
   const remove = (ids: string[]) => {
     if (!ids.length) return
-    const msg = ids.length > 1 ? `Delete ${ids.length} images?` : "Delete this image?"
+    const msg =
+      ids.length > 1
+        ? adminT(lang, "confirmMany", { n: ids.length })
+        : adminT(lang, "confirmOne")
     if (!confirm(msg)) return
     setSelected(new Set())
     mutate(() => fetch(`/api/upload?ids=${encodeURIComponent(ids.join(","))}`, { method: "DELETE" }))
@@ -129,11 +135,11 @@ export function ImageList({ refreshKey = 0 }: ImageListProps) {
 
   return (
     <div className="rounded-xl border border-border bg-card p-6">
-      <h2 className="mb-4 text-2xl font-normal uppercase tracking-tight">Image library</h2>
+      <h2 className="mb-4 text-2xl font-normal uppercase tracking-tight">{adminT(lang, "libraryHead")}</h2>
 
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <Input
-          placeholder="Search file or caption…"
+          placeholder={adminT(lang, "search")}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="max-w-[220px]"
@@ -150,37 +156,39 @@ export function ImageList({ refreshKey = 0 }: ImageListProps) {
                   : "border border-border text-muted-foreground hover:text-foreground")
               }
             >
-              {s}
+              {s === "all" ? adminT(lang, "all") : adminT(lang, SECTION_KEYS[s])}
             </button>
           ))}
         </div>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           <input type="checkbox" checked={newest} onChange={(e) => setNewest(e.target.checked)} />
-          Newest first
+          {adminT(lang, "newestFirst")}
         </label>
         {selected.size > 0 && (
           <Button variant="destructive" size="sm" onClick={() => remove(Array.from(selected))} disabled={busy}>
-            Delete selected ({selected.size})
+            {adminT(lang, "remove")} ({selected.size})
           </Button>
         )}
       </div>
 
       {loading ? (
-        <p className="text-muted-foreground">Loading…</p>
+        <p className="text-muted-foreground">{adminT(lang, "loading")}</p>
       ) : filtered.length === 0 ? (
-        <p className="text-muted-foreground">No images match.</p>
+        <p className="text-muted-foreground">{adminT(lang, "noMatches")}</p>
       ) : (
         <div className="space-y-8">
           {SECTIONS.filter((s) => groups[s]?.length).map((sec) => (
             <div key={sec} className="space-y-4">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--acc)]">{sec}</h3>
+              <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--acc)]">
+                {adminT(lang, SECTION_KEYS[sec])}
+              </h3>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {groups[sec].map((img) => (
                   <div key={img.id} className="relative rounded-lg border border-border bg-secondary">
                     <label className="absolute left-2 top-2 z-10 flex size-6 items-center justify-center rounded bg-background/80">
                       <input
                         type="checkbox"
-                        aria-label={`Select ${img.file}`}
+                        aria-label={adminT(lang, "selectImage", { f: img.file })}
                         checked={selected.has(img.id)}
                         onChange={() => toggleSelected(img.id)}
                       />
@@ -200,29 +208,29 @@ export function ImageList({ refreshKey = 0 }: ImageListProps) {
                       {img.caption_hy && <p className="truncate text-xs">HY · {img.caption_hy}</p>}
                       <div className="flex flex-wrap gap-1 pt-1">
                         <Button size="sm" variant="outline" onClick={() => startEdit(img)} disabled={busy}>
-                          Edit
+                          {adminT(lang, "edit")}
                         </Button>
-                        <Button size="sm" variant="outline" aria-label="Move up" onClick={() => move(img.id, "up")} disabled={busy}>
+                        <Button size="sm" variant="outline" aria-label={adminT(lang, "moveUp")} onClick={() => move(img.id, "up")} disabled={busy}>
                           ↑
                         </Button>
-                        <Button size="sm" variant="outline" aria-label="Move down" onClick={() => move(img.id, "down")} disabled={busy}>
+                        <Button size="sm" variant="outline" aria-label={adminT(lang, "moveDown")} onClick={() => move(img.id, "down")} disabled={busy}>
                           ↓
                         </Button>
                         <Button size="sm" variant="destructive" onClick={() => remove([img.id])} disabled={busy}>
-                          Delete
+                          {adminT(lang, "remove")}
                         </Button>
                       </div>
                       {editing === img.id && (
                         <div className="space-y-2 pt-2">
                           <Textarea
                             rows={2}
-                            placeholder="Caption (English)"
+                            placeholder={adminT(lang, "captionEn")}
                             value={draft.caption}
                             onChange={(e) => setDraft((d) => ({ ...d, caption: e.target.value }))}
                           />
                           <Textarea
                             rows={2}
-                            placeholder="Caption (Հայերեն)"
+                            placeholder={adminT(lang, "captionHy")}
                             value={draft.caption_hy}
                             onChange={(e) => setDraft((d) => ({ ...d, caption_hy: e.target.value }))}
                           />
@@ -233,16 +241,16 @@ export function ImageList({ refreshKey = 0 }: ImageListProps) {
                           >
                             {SECTIONS.map((s) => (
                               <option key={s} value={s}>
-                                {s}
+                                {adminT(lang, SECTION_KEYS[s])}
                               </option>
                             ))}
                           </select>
                           <div className="flex gap-2">
                             <Button size="sm" onClick={save} disabled={busy}>
-                              Save
+                              {adminT(lang, "save")}
                             </Button>
                             <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>
-                              Cancel
+                              {adminT(lang, "cancel")}
                             </Button>
                           </div>
                         </div>
@@ -255,14 +263,14 @@ export function ImageList({ refreshKey = 0 }: ImageListProps) {
           ))}
           {filtered.length > shown.length && (
             <Button variant="outline" onClick={() => setVisible((v) => v + 60)}>
-              Show more ({filtered.length - shown.length} left)
+              {adminT(lang, "showMore", { n: filtered.length - shown.length })}
             </Button>
           )}
         </div>
       )}
 
       <p className="mt-4 text-xs text-muted-foreground">
-        {filtered.length} of {images.length} image(s) shown.
+        {filtered.length} / {images.length}
       </p>
     </div>
   )

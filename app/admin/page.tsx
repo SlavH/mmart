@@ -5,11 +5,32 @@ import { PasswordGate } from "@/components/admin/password-gate"
 import { UploadForm } from "@/components/admin/upload-form"
 import { ImageList } from "@/components/admin/image-list"
 import { Button } from "@/components/ui/button"
+import { adminT } from "@/components/admin/admin-i18n"
+import type { Language } from "@/lib/translations"
+
+const LANG_KEY = "mmart_lang"
+
+function readLang(): Language {
+  if (typeof window === "undefined") return "en"
+  const v = localStorage.getItem(LANG_KEY)
+  return v === "hy" || v === "ru" || v === "en" ? v : "en"
+}
 
 export default function AdminPage() {
   const [authed, setAuthed] = React.useState<boolean | null>(null)
   const [error, setError] = React.useState("")
   const [refreshKey, setRefreshKey] = React.useState(0)
+  // The language comes from the main page (same localStorage value).
+  const [lang, setLang] = React.useState<Language>("en")
+
+  React.useEffect(() => {
+    setLang(readLang())
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === LANG_KEY) setLang(readLang())
+    }
+    window.addEventListener("storage", onStorage)
+    return () => window.removeEventListener("storage", onStorage)
+  }, [])
 
   // The session lives in an httpOnly cookie, so a refresh keeps you logged in.
   React.useEffect(() => {
@@ -27,7 +48,7 @@ export default function AdminPage() {
     })
     const data = await res.json()
     if (!data.ok) {
-      setError(data.error || "Incorrect password.")
+      setError(adminT(lang, "incorrectPassword"))
       throw new Error(data.error || "Incorrect password.")
     }
     setError("")
@@ -46,13 +67,13 @@ export default function AdminPage() {
   if (authed === null) {
     return (
       <div className="flex min-h-screen items-center justify-center text-muted-foreground">
-        Loading…
+        {adminT(lang, "loading")}
       </div>
     )
   }
 
   if (!authed) {
-    return <PasswordGate onLogin={handleLogin} error={error} />
+    return <PasswordGate onLogin={handleLogin} error={error} lang={lang} />
   }
 
   return (
@@ -60,23 +81,21 @@ export default function AdminPage() {
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="font-[family-name:var(--font-cormorant)] text-4xl uppercase tracking-tight">
-            MMART Studio Admin
+            {adminT(lang, "title")}
           </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage gallery sections and upload new works.
-          </p>
+          <p className="mt-1 text-sm text-muted-foreground">{adminT(lang, "subtitle")}</p>
         </div>
         <Button variant="outline" onClick={logout}>
-          Logout
+          {adminT(lang, "logout")}
         </Button>
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <UploadForm onUploaded={() => setRefreshKey((k) => k + 1)} />
+          <UploadForm lang={lang} onUploaded={() => setRefreshKey((k) => k + 1)} />
         </div>
         <div className="lg:col-span-7">
-          <ImageList refreshKey={refreshKey} />
+          <ImageList lang={lang} refreshKey={refreshKey} />
         </div>
       </div>
     </div>

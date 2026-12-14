@@ -2,10 +2,9 @@
 
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { type CSSProperties, useRef } from "react";
 
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(useGSAP);
 
 export type WindowItem = {
   src: string;
@@ -58,12 +57,14 @@ const ONE: Place[] = [
 export function WindowGrid({ items, start = 0.26, duration = 1.4, className = "" }: Props) {
   const list = useRef<HTMLUListElement>(null);
 
-  // One tween per picture, set off by ScrollTrigger. The reveal is all transforms, so it stays on the compositor even
-  // on a fast scroll: the frame (which clips) scales up from its anchor corner while the picture inside is
-  // counter-scaled by the same amount, so it holds still and only settles from 112% to 100%. That reads exactly like
-  // a window opening over the picture. It plays whenever the picture comes into view, from below or from above, and
-  // resets out of sight once the picture has left the screen, ready to play again. gsap.matchMedia picks each
-  // layout's anchor corners and skips it all under reduced motion.
+  // One tween per picture, set off by an IntersectionObserver. The reveal is all transforms, so it stays on the
+  // compositor even on a fast scroll: the frame (which clips) scales up from its anchor corner while the picture
+  // inside is counter-scaled by the same amount, so it holds still and only settles from 112% to 100%. That reads
+  // exactly like a window opening over the picture. It plays whenever the picture comes into view, from below or
+  // from above, and resets out of sight once the picture has left the screen, ready to play again. The observer
+  // answers "is it on screen" directly, so restored scroll positions, pinned neighbours and late layout shifts
+  // cannot leave a window stuck shut. gsap.matchMedia picks each layout's anchor corners and skips it all under
+  // reduced motion.
   useGSAP(
     () => {
       const frames = gsap.utils.toArray<HTMLElement>("[data-window]", list.current);
@@ -74,7 +75,7 @@ export function WindowGrid({ items, start = 0.26, duration = 1.4, className = ""
           const { three, two, motion } = ctx.conditions as { three: boolean; two: boolean; motion: boolean };
           if (!motion) return;
           const key = three ? "three" : two ? "two" : "one";
-          const triggers: { st: ScrollTrigger; play: () => void }[] = [];
+          const played = new Map<HTMLElement, { play: () => void; reset: () => void }>();
           frames.forEach((el) => {
             const origin = el.dataset[key] === "right" ? "100% 100%" : "0% 100%";
             const pane = el.firstElementChild as HTMLElement;
@@ -104,35 +105,23 @@ export function WindowGrid({ items, start = 0.26, duration = 1.4, className = ""
               state.p = 0;
               render();
             };
-            // Opens once the picture is properly on screen: its top 15% up from the bottom on the way down, or its
-            // bottom 15% down from the top on the way back up, so you see it open either way.
-            // onRefresh also opens it when the page loads already scrolled inside the section (the browser restores
-            // the scroll position after these triggers are created, so no enter event would ever fire).
-            const st = ScrollTrigger.create({
-              trigger: el,
-              start: "top 85%",
-              end: "bottom 15%",
-              onEnter: play,
-              onEnterBack: play,
-              onRefresh: (self) => {
-                if (self.isActive) play();
-              },
-            });
-            triggers.push({ st, play });
-            // Shuts again only once the picture is fully off the screen, out of sight, ready to open next time.
-            ScrollTrigger.create({ trigger: el, start: "top bottom", end: "bottom top", onLeave: reset, onLeaveBack: reset });
+            played.set(el, { play, reset });
           });
-          // Recalculate once everything is mounted so a restored scroll position is taken into account.
-          ScrollTrigger.refresh();
-          // Browsers restore the scroll position late and images shift the layout while
-          // loading; re-open anything that is in view but missed its enter event.
-          const openActive = () => triggers.forEach(({ st, play }) => { if (st.isActive) play(); });
-          const timers = [250, 900, 2200].map((ms) => setTimeout(openActive, ms));
-          window.addEventListener("load", openActive);
-          return () => {
-            timers.forEach(clearTimeout);
-            window.removeEventListener("load", openActive);
-          };
+          // Opens when the picture is properly on screen (the middle band of the
+          // viewport) and shuts again once it has left it.
+          const io = new IntersectionObserver(
+            (entries) => {
+              for (const entry of entries) {
+                const item = played.get(entry.target as HTMLElement);
+                if (!item) continue;
+                if (entry.isIntersecting) item.play();
+                else item.reset();
+              }
+            },
+            { rootMargin: "-15% 0px -15% 0px" }
+          );
+          frames.forEach((el) => io.observe(el));
+          return () => io.disconnect();
         },
       );
     },
