@@ -11,8 +11,10 @@ import { t, type Language } from "@/lib/translations"
 
 const MMH_CSS = `
 .mm-header { --tex: url(/textures/paint.jpg); --bg: #111; --line: #262626; --ink: #f5f2eb; --link: #e5e0d8; --gold: #c59b4d; --gold-hi: #d4a853; --gold-lo: #b88635; --mute: #8c867e; --sub: #9e9589; --dark: #1a1816;
-  position: sticky; top: 0; z-index: 40; width: 100%; background: var(--bg); border-bottom: 1px solid var(--line); color-scheme: dark; color: var(--ink);
+  position: sticky; top: 0; z-index: 40; width: 100%; background: rgba(17, 17, 17, 0.55); border-bottom: 1px solid rgba(245, 242, 235, 0.08); color-scheme: dark; color: var(--ink);
+  -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .mm-header { background: var(--bg); } }
 .mm-header *, .mm-header *::before, .mm-header *::after { box-sizing: border-box; }
 .mm-header .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; max-width: 1440px; margin: 0 auto; height: 78px; padding: 0 36px; }
 .mm-header .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; flex: none; }
@@ -55,7 +57,7 @@ const MMH_CSS = `
 .mm-header .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 1180px) {
   .mm-header .toggle { display: block; margin-left: auto; }
-  .mm-header .right { display: none; position: absolute; z-index: 5; top: 100%; left: 0; right: 0; margin: 0; flex-direction: column; align-items: flex-start; gap: 22px; padding: 24px 36px 28px; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .mm-header .right { display: none; position: absolute; z-index: 5; top: 100%; left: 0; right: 0; margin: 0; flex-direction: column; align-items: flex-start; gap: 22px; padding: 24px 36px 28px; background: rgba(17, 17, 17, 0.85); -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); border-bottom: 1px solid rgba(245, 242, 235, 0.08); }
   .mm-header .right.open { display: flex; }
   .mm-header nav ul { flex-direction: column; align-items: flex-start; gap: 12px; }
   .mm-header nav a::after { bottom: -2px; }
