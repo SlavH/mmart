@@ -304,7 +304,9 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             <p className="kicker">{T("other.kicker")}</p>
             <h2>{T("other.head")}</h2>
           </div>
-          <ParallaxColumns images={parallaxItems} />
+          <div className="parallax-clip">
+            <ParallaxColumns images={parallaxItems} />
+          </div>
         </section>
 
         {/* Quote */}
@@ -330,7 +332,23 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
 
         {/* About */}
         <section id="about" className="about" data-reveal>
-          <div className="about-img">
+          <div className="about-text">
+            <p className="kicker">{T("about.kicker")}</p>
+            <h2>{T("about.head")}</h2>
+            <p className="hy">{HY.about}</p>
+            <div className="about-copy">
+              <p>{T("about.p1")}</p>
+              <p>{T("about.p2")}</p>
+              <p>
+                {T("about.p3")
+                  .replace("{murals}", String(counts.murals || 0))
+                  .replace("{canvas}", String(counts.canvas || 0))
+                  .replace("{clothing}", String(counts.clothing || 0))}
+              </p>
+              <p>{T("about.p4")}</p>
+            </div>
+          </div>
+          <figure className="about-img">
             <div className="slot has">
               {other[1] && (
                 <img
@@ -343,21 +361,8 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
                 />
               )}
             </div>
-          </div>
-          <div className="about-text">
-            <p className="kicker">{T("about.kicker")}</p>
-            <h2>{T("about.head")}</h2>
-            <p className="hy">{HY.about}</p>
-            <p>{T("about.p1")}</p>
-            <p>{T("about.p2")}</p>
-            <p>
-              {T("about.p3")
-                .replace("{murals}", String(counts.murals || 0))
-                .replace("{canvas}", String(counts.canvas || 0))
-                .replace("{clothing}", String(counts.clothing || 0))}
-            </p>
-            <p>{T("about.p4")}</p>
-          </div>
+            {other[1] && <figcaption>{cap(other[1]) || "MMART Studio"}</figcaption>}
+          </figure>
         </section>
 
         {/* Commission / Contact with the marquee */}
@@ -389,7 +394,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
               backdropOpacity={90}
             />
           </div>
-          <p className="lede">{T("contact.lede")}</p>
           <p className="small">{T("contact.small")}</p>
         </section>
       </main>

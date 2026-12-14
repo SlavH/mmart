@@ -566,16 +566,31 @@ figcaption em {
 .stepimg .slot { outline: 1px solid var(--ink); outline-offset: 5px; }
 .about {
   display: grid;
-  grid-template-columns: 0.8fr 1.2fr;
-  gap: var(--m);
-  align-items: start;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: center;
 }
-.about-img { aspect-ratio: auto; }
+.about-text { max-width: 44em; }
+.about-text h2 { margin: 10px 0 18px; }
+.about-copy p { margin-top: 16px; max-width: 40em; color: var(--grey); }
+.about-img { margin: 0; }
 .about-img .slot.has { height: auto; }
-.about-img .slot.has img { border-radius: 999px 999px 0 0; }
-.about-text { max-width: 36em; }
-.about-text h2 { margin-bottom: 6px; }
-.about-text p:not(.kicker):not(.hy) { margin-top: 18px; }
+.about-img .slot.has img { border-radius: 0; outline: 1px solid var(--line); outline-offset: 0; }
+.about-img figcaption {
+  margin-top: 14px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+/* Keeps the drifting parallax columns inside their own band: they can never
+   ride over the heading above or bleed into the next section. The soft fade
+   hides the cut at the edges. */
+.parallax-clip {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 64px, #000 calc(100% - 64px), transparent);
+}
 .cta {
   text-align: center;
   border-top: 1px solid var(--line);
