@@ -107,6 +107,40 @@ export function SiteHeader({ lang = "en", onLangChange }: SiteHeaderProps) {
     { href: "#about", label: t("nav.about", lang) },
   ]
 
+  // Scroll spy: the active link follows the section in view, not the last click.
+  useEffect(() => {
+    const targets = ["#top", "#murals", "#canvas", "#clothing", "#about"]
+      .map((href) => ({ href, el: document.querySelector<HTMLElement>(href) }))
+      .filter((t): t is { href: string; el: HTMLElement } => Boolean(t.el))
+    if (!targets.length) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const headerH = headerRef.current?.getBoundingClientRect().height ?? 78
+      const line = headerH + 24
+      let current = targets[0].href
+      for (const { href, el } of targets) {
+        if (el.getBoundingClientRect().top <= line) current = href
+      }
+      // At the very bottom the last section wins even if it is short.
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        current = targets[targets.length - 1].href
+      }
+      setActiveHref(current)
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    update()
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+
   // Paint-mask hover effects on the CTA and the wordmark (from the original script).
   useEffect(() => {
     const root = headerRef.current
