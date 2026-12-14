@@ -36,6 +36,8 @@ export function SitePreloader() {
         onLoaded={() => {
           window.setTimeout(() => {
             document.documentElement.style.overflow = ""
+            document.documentElement.dataset.siteReady = "true"
+            window.dispatchEvent(new Event("mmart:ready"))
             setPhase("fading")
           }, 1100)
           window.setTimeout(() => setPhase("done"), 1900)

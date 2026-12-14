@@ -864,3 +864,43 @@ footer {
 @media (max-width: 600px) {
   [data-reveal] { transform: translateY(20px); }
 }
+
+/* ===== Text reveal (SOLENNE roll + spring fade-up) ===== */
+.tr-root {
+  --tr-dur: 900ms;
+  --tr-stag: 40ms;
+  --tr-pad: 0.14em;
+  /* damped spring from solennefragrance.com: 1 - cos(t*4.5pi) * exp(-6t) */
+  --tr-spring: linear(0, 0.352, 0.768, 1.092, 1.26, 1.281, 1.206, 1.097, 1, 0.941, 0.924, 0.937, 0.965, 0.992, 1.012, 1.02, 1.018, 1.012, 1.004, 0.998, 0.995, 0.995, 0.996, 0.998, 1);
+}
+.tr-root .tr-line { display: block; }
+.tr-root .tr-word { display: inline-block; white-space: nowrap; }
+/* Each character is its own mask; padding keeps descenders inside. */
+.tr-root .tr-char {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: var(--tr-pad);
+  margin-bottom: calc(var(--tr-pad) * -1);
+}
+.tr-root .tr-item {
+  display: block;
+  transition: transform var(--tr-dur) cubic-bezier(.27,.79,.45,1.24) calc(var(--o, 0) * var(--tr-stag));
+  will-change: transform;
+}
+.tr-root .tr-below { position: absolute; left: 0; top: calc(100% - var(--tr-pad)); user-select: none; }
+.tr-root[data-active="true"] .tr-item { transform: translateY(-100%); }
+
+.tr-root .tr-char-fade { display: inline-block; opacity: 0; }
+.tr-root[data-active="true"] .tr-char-fade {
+  animation: tr-fade-up var(--tr-dur) var(--tr-spring) calc(var(--o, 0) * var(--tr-stag)) both;
+}
+@keyframes tr-fade-up {
+  0% { opacity: 0; transform: translate3d(0, 90%, 0); }
+  100% { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tr-root .tr-item { transition: none; }
+  .tr-root[data-active="true"] .tr-item { transform: none; }
+  .tr-root .tr-char-fade { animation: none !important; opacity: 1; }
+}

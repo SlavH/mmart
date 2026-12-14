@@ -10,6 +10,7 @@ import CardsRotateSlider from "@/components/ui/cards-rotate-slider"
 import { StaggerTestimonials } from "@/components/ui/stagger-testimonials"
 import { SiteFooter } from "@/components/ui/hexui-footer-4"
 import { ParallaxColumns } from "@/components/ui/parallax-columns"
+import { TextReveal } from "@/components/ui/text-reveal"
 import { SitePreloader } from "@/components/site-preloader"
 import { SiteHeader } from "@/components/site-header"
 import { usePaintMask } from "@/lib/use-paint-mask"
@@ -245,11 +246,11 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         <section className="hero">
           <div ref={heroBgRef} className="hero-bg" aria-hidden="true" />
           <div className="hero-text">
-            <p className="kicker">{T("hero.kicker")}</p>
-            <h1>MMART<br />STUDIO</h1>
-            <p className="tag">{T("hero.tag")}</p>
-            <p className="hy">{HY.hero}</p>
-            <p className="lede">{T("hero.lede")}</p>
+            <TextReveal as="p" className="kicker" mode="fade" text={T("hero.kicker")} afterPreloader />
+            <TextReveal as="h1" mode="roll" lines={["MMART", "STUDIO"]} afterPreloader />
+            <TextReveal as="p" className="tag" mode="fade" text={T("hero.tag")} afterPreloader />
+            <TextReveal as="p" className="hy" mode="fade" text={HY.hero} afterPreloader />
+            <TextReveal as="p" className="lede" mode="fade" text={T("hero.lede")} afterPreloader />
             <div className="actions">
               <a ref={heroCtaRef} className="painted-btn painted-btn--gold" href="#contact">
                 <span>{T("hero.cta_commission")}</span>
@@ -263,9 +264,9 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         {/* Murals: pinned rotate slider (captions off) */}
         <section id="murals" data-reveal>
           <div className="head">
-            <p className="kicker">{countText("murals.kicker_template", "murals")}</p>
-            <h2>{T("murals.head")}</h2>
-            <p className="hy">{HY.murals}</p>
+            <TextReveal as="p" className="kicker" mode="fade" text={countText("murals.kicker_template", "murals")} />
+            <TextReveal as="h2" mode="roll" text={T("murals.head")} />
+            <TextReveal as="p" className="hy" mode="fade" text={HY.murals} />
           </div>
           <CardsRotateSlider images={muralSliderItems} showCaptions={false} />
           <p className="more">{countText("murals.more", "murals")}</p>
@@ -274,9 +275,9 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         {/* Canvas: window-grid collage */}
         <section id="canvas" data-reveal>
           <div className="head">
-            <p className="kicker">{countText("canvas.kicker_template", "canvas")}</p>
-            <h2>{T("canvas.head")}</h2>
-            <p className="hy">{HY.canvas}</p>
+            <TextReveal as="p" className="kicker" mode="fade" text={countText("canvas.kicker_template", "canvas")} />
+            <TextReveal as="h2" mode="roll" text={T("canvas.head")} />
+            <TextReveal as="p" className="hy" mode="fade" text={HY.canvas} />
           </div>
           <WindowGrid
             items={windowItems}
@@ -291,9 +292,9 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         <section id="clothing" data-reveal>
           <div className="head row">
             <div>
-              <p className="kicker">{countText("clothing.kicker_template", "clothing")}</p>
-              <h2>{T("clothing.head")}</h2>
-              <p className="hy">{HY.clothing}</p>
+              <TextReveal as="p" className="kicker" mode="fade" text={countText("clothing.kicker_template", "clothing")} />
+              <TextReveal as="h2" mode="roll" text={T("clothing.head")} />
+              <TextReveal as="p" className="hy" mode="fade" text={HY.clothing} />
             </div>
           </div>
           <StaggerTestimonials items={clothingCardItems} autoplayMs={7000} />
@@ -302,8 +303,8 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         {/* Other: parallax columns */}
         <section id="other" data-reveal>
           <div className="head">
-            <p className="kicker">{T("other.kicker")}</p>
-            <h2>{T("other.head")}</h2>
+            <TextReveal as="p" className="kicker" mode="fade" text={T("other.kicker")} />
+            <TextReveal as="h2" mode="roll" text={T("other.head")} />
           </div>
           <div className="parallax-clip">
             <ParallaxColumns images={parallaxItems} />
@@ -312,7 +313,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
 
         {/* Quote */}
         <section className="quote" data-reveal>
-          <blockquote>{T("quote")}</blockquote>
+          <TextReveal as="blockquote" mode="fade" text={T("quote")} />
         </section>
 
         {/* About */}
@@ -342,36 +343,38 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           </figure>
           <div className="rule-bottom" aria-hidden="true" />
           <div className="editorial-col">
-            <p className="eyebrow">{T("about.kicker")}</p>
-            <h2 className="headline">
-              {aboutHead.main}
-              {aboutHead.accent && (
-                <>
-                  <br />
-                  <span className="accent">{aboutHead.accent}</span>
-                </>
-              )}
-            </h2>
+            <TextReveal as="p" className="eyebrow" mode="fade" text={T("about.kicker")} />
+            <TextReveal
+              as="h2"
+              className="headline"
+              mode="roll"
+              lines={[
+                aboutHead.main,
+                ...(aboutHead.accent ? [{ text: aboutHead.accent, className: "accent" }] : []),
+              ]}
+            />
             <div className="body-copy">
-              <p>{T("about.p1")}</p>
-              <p>{T("about.p2")}</p>
-              <p>
-                {T("about.p3")
+              <TextReveal as="p" mode="fade" text={T("about.p1")} />
+              <TextReveal as="p" mode="fade" text={T("about.p2")} />
+              <TextReveal
+                as="p"
+                mode="fade"
+                text={T("about.p3")
                   .replace("{murals}", String(counts.murals || 0))
                   .replace("{canvas}", String(counts.canvas || 0))
                   .replace("{clothing}", String(counts.clothing || 0))}
-              </p>
+              />
             </div>
-            <p className="sub-eyebrow">{T("contact.kicker")}</p>
-            <p className="philosophy-copy">{T("about.p4")}</p>
+            <TextReveal as="p" className="sub-eyebrow" mode="fade" text={T("contact.kicker")} />
+            <TextReveal as="p" className="philosophy-copy" mode="fade" text={T("about.p4")} />
           </div>
         </section>
 
         {/* Commission / Contact with the marquee */}
         <section id="contact" className="cta" data-reveal>
-          <p className="kicker">{T("contact.kicker")}</p>
-          <h2>{T("contact.head")}</h2>
-          <p className="hy">{HY.contact}</p>
+          <TextReveal as="p" className="kicker" mode="fade" text={T("contact.kicker")} />
+          <TextReveal as="h2" mode="roll" text={T("contact.head")} />
+          <TextReveal as="p" className="hy" mode="fade" text={HY.contact} />
           <div style={{ height: 420, margin: "40px 0 8px", position: "relative", overflow: "hidden" }}>
             <EdgeBlurMarqueeHero
               rowImages={rowImages}
