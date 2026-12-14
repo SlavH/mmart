@@ -1,0 +1,145 @@
+/**
+ * Unified catalog + image storage.
+ *
+ * Provider priority:
+ *   1. Supabase (SUPABASE_SERVICE_ROLE_KEY + NEXT_PUBLIC_SUPABASE_URL)
+ *   2. Vercel KV / Blob (legacy deployment)
+ *   3. Local data/images.json (read-only, development)
+ */
+
+import { createClient, SupabaseClient } from "@supabase/supabase-js"
+import fs from "fs"
+import path from "path"
+import { appendCatalogEntry as kvAppend, getCatalog as kvGet, removeCatalogEntry as kvRemove } from "@/lib/kv"
+
+export interface CatalogEntry {
+  id: string
+  file: string
+  category: string
+  caption: string
+  caption_hy: string
+  date: string
+  likes: number
+  w: number
+  h: number
+}
+
+const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL
+const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY
+export const BUCKET = process.env.NEXT_PUBLIC_SUPABASE_BUCKET || "images"
+export const supabaseConfigured = Boolean(SUPABASE_URL && SERVICE_KEY)
+
+const TABLE = "mmart_images"
+
+let client: SupabaseClient | null = null
+export function getSupabase(): SupabaseClient | null {
+  if (!supabaseConfigured) return null
+  if (!client) {
+    client = createClient(SUPABASE_URL as string, SERVICE_KEY as string, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        // Next patches global fetch; make sure catalog reads are never cached.
+        fetch: (input: RequestInfo | URL, init?: RequestInit) =>
+          fetch(input, { ...init, cache: "no-store" }),
+      },
+    })
+  }
+  return client
+}
+
+function localCatalog(): CatalogEntry[] {
+  try {
+    const imagesPath = path.join(process.cwd(), "data", "images.json")
+    const raw = JSON.parse(fs.readFileSync(imagesPath, "utf-8")) as Record<string, unknown>[]
+    return raw.map((img, idx) => ({
+      id: `mmart/${idx}`,
+      file: String(img.file),
+      category: String(img.category),
+      caption: "",
+      caption_hy: String(img.caption || ""),
+      date: String(img.date || ""),
+      likes: Number(img.likes || 0),
+      w: Number(img.w || 0),
+      h: Number(img.h || 0),
+    }))
+  } catch {
+    return []
+  }
+}
+
+export async function getCatalog(): Promise<CatalogEntry[]> {
+  const sb = getSupabase()
+  if (sb) {
+    const { data, error } = await sb
+      .from(TABLE)
+      .select("id,file,category,caption,caption_hy,date,likes,w,h")
+      .order("created_at", { ascending: true })
+    if (!error && data && data.length > 0) return data as CatalogEntry[]
+    if (error) throw new Error(`Supabase catalog read failed: ${error.message}`)
+    // Empty table: fall through to local seed data so the site still renders.
+  }
+  try {
+    const kv = (await kvGet()) as CatalogEntry[]
+    if (kv && kv.length > 0) return kv
+  } catch {
+    // KV not configured
+  }
+  return localCatalog()
+}
+
+export async function appendCatalogEntry(entry: CatalogEntry): Promise<void> {
+  const sb = getSupabase()
+  if (sb) {
+    const { error } = await sb.from(TABLE).insert(entry)
+    if (error) throw new Error(`Supabase insert failed: ${error.message}`)
+    return
+  }
+  await kvAppend(entry)
+}
+
+export async function removeCatalogEntry(id: string): Promise<void> {
+  const sb = getSupabase()
+  if (sb) {
+    const { error } = await sb.from(TABLE).delete().eq("id", id)
+    if (error) throw new Error(`Supabase delete failed: ${error.message}`)
+    return
+  }
+  await kvRemove(id)
+}
+
+/** Uploads a WebP into the public bucket. Returns the bucket-relative path. */
+export async function uploadImage(file: Blob, objectPath: string): Promise<string> {
+  const sb = getSupabase()
+  if (sb) {
+    // The multipart File can arrive as application/octet-stream; the bucket
+    // only accepts image mime types, so normalize it.
+    const body = new Blob([await file.arrayBuffer()], { type: "image/webp" })
+    const { error } = await sb.storage.from(BUCKET).upload(objectPath, body, {
+      contentType: "image/webp",
+      upsert: false,
+    })
+    if (error) throw new Error(`Supabase upload failed: ${error.message}`)
+    return objectPath
+  }
+  // Legacy fallback: Vercel Blob
+  const { put } = await import("@vercel/blob")
+  const blob = await put(`mmart/${Date.now()}.webp`, file.stream(), {
+    access: "public",
+    contentType: "image/webp",
+  })
+  return blob.url
+}
+
+/** Deletes an image. Accepts a bucket-relative path or an absolute URL. */
+export async function deleteImage(file: string): Promise<void> {
+  const sb = getSupabase()
+  if (sb && !/^https?:\/\//i.test(file)) {
+    const { error } = await sb.storage.from(BUCKET).remove([file])
+    if (error) throw new Error(`Supabase delete failed: ${error.message}`)
+    return
+  }
+  if (/^https?:\/\//i.test(file)) {
+    const { del } = await import("@vercel/blob")
+    await del(file).catch(() => {})
+  }
+}

@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server"
-import { put, del as blobDel } from "@vercel/blob"
-import { appendCatalogEntry, removeCatalogEntry, getCatalog } from "@/lib/kv"
+import {
+  appendCatalogEntry,
+  deleteImage,
+  getCatalog,
+  removeCatalogEntry,
+  uploadImage,
+} from "@/lib/store"
 
 export const dynamic = "force-dynamic"
 
@@ -8,6 +13,19 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD
 
 function json(body: unknown, status = 200) {
   return NextResponse.json(body, { status })
+}
+
+/** Admin key from the x-admin-key header, falling back to the query string. */
+function providedKey(req: Request): string | null {
+  const header = req.headers.get("x-admin-key")
+  if (header) return header
+  const { searchParams } = new URL(req.url)
+  return searchParams.get("key")
+}
+
+function authorized(req: Request): boolean {
+  if (!ADMIN_PASSWORD) return false
+  return providedKey(req) === ADMIN_PASSWORD
 }
 
 export async function POST(req: Request) {
@@ -34,6 +52,9 @@ export async function POST(req: Request) {
       if (!ADMIN_PASSWORD) {
         return json({ ok: false, error: "Admin password not configured" }, 500)
       }
+      if (!authorized(req)) {
+        return json({ ok: false, error: "Unauthorized" }, 401)
+      }
 
       const formData = await req.formData()
       const action = formData.get("action")
@@ -43,25 +64,16 @@ export async function POST(req: Request) {
       const file = formData.get("image") as File | null
 
       if (action !== "upload" || !section || !file) {
-        return json(
-          { ok: false, error: "Missing section or image" },
-          400
-        )
+        return json({ ok: false, error: "Missing section or image" }, 400)
       }
 
-      // Store image in Vercel Blob (already WebP 90% from browser)
-      const blob = await put(
-        `mmart/${Date.now()}.webp`,
-        file.stream(),
-        {
-          access: "public",
-          contentType: "image/webp",
-        }
-      )
+      // Store the image (already WebP 90% from the browser) under uploads/.
+      const objectPath = `uploads/${Date.now()}.webp`
+      const stored = await uploadImage(file, objectPath)
 
       const entry = {
-        id: blob.pathname,
-        file: blob.url,
+        id: stored,
+        file: stored,
         category: section,
         caption: caption_en,
         caption_hy: caption_hy,
@@ -87,20 +99,31 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    if (!ADMIN_PASSWORD) {
+      return json({ ok: false, error: "Admin password not configured" }, 500)
+    }
+    if (!authorized(req)) {
+      return json({ ok: false, error: "Unauthorized" }, 401)
+    }
+
     const { searchParams } = new URL(req.url)
     const id = searchParams.get("id")
     if (!id) {
       return json({ ok: false, error: "Missing id" }, 400)
     }
 
-    // Delete blob from storage
-    try {
-      await blobDel(id)
-    } catch {
-      // Blob may already be gone; continue to clean KV
+    // Find the storage object behind this catalog id before removing it.
+    const catalog = await getCatalog()
+    const entry = catalog.find((e) => e.id === id)
+
+    if (entry) {
+      try {
+        await deleteImage(entry.file)
+      } catch {
+        // Object may already be gone; still clean the catalog.
+      }
     }
 
-    // Remove from catalog in KV
     await removeCatalogEntry(id)
 
     return json({ ok: true })

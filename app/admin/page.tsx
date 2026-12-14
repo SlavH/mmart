@@ -11,6 +11,7 @@ type Lang = "en" | "hy"
 
 export default function AdminPage() {
   const [loggedIn, setLoggedIn] = React.useState(false)
+  const [adminKey, setAdminKey] = React.useState("")
   const [error, setError] = React.useState("")
   const [lang, setLang] = React.useState<Lang>("en")
 
@@ -22,6 +23,7 @@ export default function AdminPage() {
     })
     const data = await res.json()
     if (data.ok) {
+      setAdminKey(password)
       setLoggedIn(true)
       setError("")
     } else {
@@ -42,7 +44,11 @@ export default function AdminPage() {
     formData.append("caption_hy", captionHy)
     formData.append("image", file)
 
-    const res = await fetch("/api/upload", { method: "POST", body: formData })
+    const res = await fetch("/api/upload", {
+      method: "POST",
+      headers: { "x-admin-key": adminKey },
+      body: formData,
+    })
     const data = await res.json()
     if (!data.ok) {
       throw new Error(data.error || "Upload failed")
@@ -52,6 +58,7 @@ export default function AdminPage() {
   const handleDelete = async (id: string) => {
     const res = await fetch(`/api/upload?id=${encodeURIComponent(id)}`, {
       method: "DELETE",
+      headers: { "x-admin-key": adminKey },
     })
     const data = await res.json()
     if (!data.ok) {
@@ -59,7 +66,10 @@ export default function AdminPage() {
     }
   }
 
-  const logout = () => setLoggedIn(false)
+  const logout = () => {
+    setLoggedIn(false)
+    setAdminKey("")
+  }
 
   if (!loggedIn) {
     return <PasswordGate onLogin={handleLogin} error={error} />

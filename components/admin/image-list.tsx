@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Button } from "@/components/ui/button"
+import { imgSrc } from "@/lib/images"
 
 interface CatalogImage {
   id: string
@@ -91,7 +92,7 @@ export function ImageList({ lang, onDelete }: ImageListProps) {
                     className="relative group rounded-lg border border-border bg-secondary overflow-hidden"
                   >
                     <img
-                      src={img.file}
+                      src={imgSrc(img.file)}
                       alt=""
                       className="w-full h-32 object-cover"
                       loading="lazy"

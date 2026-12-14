@@ -15,6 +15,7 @@ import { SitePreloader } from "@/components/site-preloader"
 import { SiteHeader } from "@/components/site-header"
 import { usePaintMask } from "@/lib/use-paint-mask"
 import { t, type Language } from "@/lib/translations"
+import { imgSrc } from "@/lib/images"
 
 interface Img {
   id: string
@@ -28,7 +29,6 @@ interface Img {
   h?: number
 }
 
-const DATA_ROOT = "/Images/"
 const IG_URL = "https://instagram.com/_mm_art.1/"
 
 const esc = (s?: string) =>
@@ -168,7 +168,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     if (!list.length) return []
     const rows: { src: string; alt?: string }[][] = [[], [], []]
     list.forEach((img, i) => {
-      rows[i % 3].push({ src: DATA_ROOT + img.file, alt: cap(img) || img.file })
+      rows[i % 3].push({ src: imgSrc(img.file), alt: cap(img) || img.file })
     })
     return rows
   }, [canvas, lang])
@@ -176,7 +176,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   // Murals rotate-slider cards. A capped subset keeps the pinned track a
   // reasonable length (each card adds ~43vw of horizontal travel).
   const muralSliderItems = useMemo(
-    () => murals.slice(0, 16).map((img) => ({ src: DATA_ROOT + img.file, text: undefined })),
+    () => murals.slice(0, 16).map((img) => ({ src: imgSrc(img.file), text: undefined })),
     [murals]
   )
 
@@ -188,7 +188,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         const caption = cap(img).split("\n")[0].slice(0, 90)
         const date = img.date || ""
         return {
-          image: DATA_ROOT + img.file,
+          image: imgSrc(img.file),
           by: [caption, date].filter(Boolean).join(" · "),
         }
       }),
@@ -202,7 +202,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const windowItems = useMemo(
     () =>
       canvas.slice(0, 16).map((img) => ({
-        src: DATA_ROOT + img.file,
+        src: imgSrc(img.file),
         alt: cap(img) || img.file,
         title: cap(img) || img.file,
       })),
@@ -216,7 +216,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const parallaxItems = useMemo(
     () =>
       other.slice(0, 30).map((img) => ({
-        src: DATA_ROOT + img.file,
+        src: imgSrc(img.file),
         alt: cap(img) || img.file,
         aspect: img.w && img.h ? img.w / img.h : undefined,
       })),
@@ -322,7 +322,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <figure className="photo-palette">
             {aboutImgs[0] && (
               <img
-                src={DATA_ROOT + aboutImgs[0].file}
+                src={imgSrc(aboutImgs[0].file)}
                 alt={cap(aboutImgs[0]) || aboutImgs[0].file}
                 loading="lazy"
                 width={aboutImgs[0].w}
@@ -333,7 +333,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <figure className="photo-studio">
             {aboutImgs[1] && (
               <img
-                src={DATA_ROOT + aboutImgs[1].file}
+                src={imgSrc(aboutImgs[1].file)}
                 alt={cap(aboutImgs[1]) || aboutImgs[1].file}
                 loading="lazy"
                 width={aboutImgs[1].w}
