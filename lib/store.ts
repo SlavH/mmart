@@ -18,6 +18,7 @@ export interface CatalogEntry {
   category: string
   caption: string
   caption_hy: string
+  caption_ru?: string
   date: string
   likes: number
   w: number
@@ -73,7 +74,7 @@ export async function getCatalog(): Promise<CatalogEntry[]> {
   if (sb) {
     const { data, error } = await sb
       .from(TABLE)
-      .select("id,file,category,caption,caption_hy,date,likes,w,h,sort")
+      .select("id,file,category,caption,caption_hy,caption_ru,date,likes,w,h,sort")
       .order("category", { ascending: true })
       .order("sort", { ascending: true })
       .order("created_at", { ascending: true })
@@ -111,7 +112,7 @@ export async function appendCatalogEntry(entry: CatalogEntry): Promise<void> {
 /** Edits an existing catalog entry (captions, section). */
 export async function updateCatalogEntry(
   id: string,
-  patch: Partial<Pick<CatalogEntry, "caption" | "caption_hy" | "category">>
+  patch: Partial<Pick<CatalogEntry, "caption" | "caption_hy" | "caption_ru" | "category">>
 ): Promise<void> {
   const sb = getSupabase()
   if (sb) {
@@ -144,6 +145,45 @@ export async function moveCatalogEntry(id: string, direction: "up" | "down"): Pr
 
   await sb.from(TABLE).update({ sort: other.sort }).eq("id", row.id)
   await sb.from(TABLE).update({ sort: row.sort }).eq("id", other.id)
+}
+
+/**
+ * Rewrites a section's manual order to match `ids` exactly (staged admin
+ * reordering). The section keeps its existing sort values, redistributed in
+ * the new order, so global sort uniqueness is preserved.
+ */
+export async function reorderCatalog(category: string, ids: string[]): Promise<void> {
+  const sb = getSupabase()
+  if (!sb) throw new Error("Reordering needs the Supabase backend")
+  const { data, error } = await sb
+    .from(TABLE)
+    .select("id,sort")
+    .eq("category", category)
+    .order("sort", { ascending: true })
+  if (error) throw new Error(`Supabase read failed: ${error.message}`)
+  const rows = data ?? []
+  if (!rows.length) return
+
+  const known = new Set(rows.map((r) => r.id))
+  const target = ids.filter((id) => known.has(id))
+  for (const r of rows) if (!target.includes(r.id)) target.push(r.id)
+
+  let sorts = rows.map((r) => r.sort as number | null)
+  if (sorts.some((s) => s == null)) {
+    // Legacy rows without a sort value: number this section after the global max.
+    const { data: last } = await sb.from(TABLE).select("sort").order("sort", { ascending: false }).limit(1)
+    const start = ((last?.[0]?.sort as number) ?? 0) + 1
+    sorts = rows.map((_, i) => start + i)
+  }
+
+  const updates = target.map((id, i) => ({ id, sort: sorts[i] as number }))
+  // Only rows whose sort actually changes need a write (usually two per swap).
+  const currentSort = new Map(rows.map((r) => [r.id, r.sort as number | null]))
+  for (const u of updates) {
+    if (currentSort.get(u.id) === u.sort) continue
+    const { error: upErr } = await sb.from(TABLE).update({ sort: u.sort }).eq("id", u.id)
+    if (upErr) throw new Error(`Supabase reorder failed: ${upErr.message}`)
+  }
 }
 
 export async function removeCatalogEntries(ids: string[]): Promise<void> {

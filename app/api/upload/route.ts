@@ -6,6 +6,7 @@ import {
   getCatalog,
   moveCatalogEntry,
   removeCatalogEntries,
+  reorderCatalog,
   uploadImage,
   updateCatalogEntry,
 } from "@/lib/store"
@@ -89,6 +90,7 @@ export async function POST(req: Request) {
       const section = formData.get("section") as string
       const caption_en = (formData.get("caption_en") as string) || ""
       const caption_hy = (formData.get("caption_hy") as string) || ""
+      const caption_ru = (formData.get("caption_ru") as string) || ""
       const file = formData.get("image") as File | null
       const thumb = formData.get("thumb") as File | null
 
@@ -114,6 +116,7 @@ export async function POST(req: Request) {
         category: section,
         caption: caption_en,
         caption_hy: caption_hy,
+        caption_ru: caption_ru,
         date: new Date().toISOString().slice(0, 10),
         likes: 0,
         w: 0,
@@ -147,9 +150,18 @@ export async function PATCH(req: Request) {
       id?: string
       caption?: string
       caption_hy?: string
+      caption_ru?: string
       category?: string
       reorder?: "up" | "down"
+      ids?: string[]
     }
+
+    // Staged reorder from the admin: the full id order of one section.
+    if (body.category && Array.isArray(body.ids)) {
+      await reorderCatalog(body.category, body.ids)
+      return json({ ok: true })
+    }
+
     if (!body.id) return json({ ok: false, error: "Missing id" }, 400)
 
     if (body.reorder) {
@@ -157,9 +169,10 @@ export async function PATCH(req: Request) {
       return json({ ok: true })
     }
 
-    const patch: { caption?: string; caption_hy?: string; category?: string } = {}
+    const patch: { caption?: string; caption_hy?: string; caption_ru?: string; category?: string } = {}
     if (typeof body.caption === "string") patch.caption = body.caption
     if (typeof body.caption_hy === "string") patch.caption_hy = body.caption_hy
+    if (typeof body.caption_ru === "string") patch.caption_ru = body.caption_ru
     if (typeof body.category === "string") patch.category = body.category
     if (!Object.keys(patch).length) return json({ ok: false, error: "Nothing to update" }, 400)
 

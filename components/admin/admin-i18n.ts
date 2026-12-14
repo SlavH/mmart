@@ -24,8 +24,10 @@ const strings = {
   },
   captionEn: { en: "Caption (English)", hy: "Նկարագրություն (անգլերեն)" },
   captionHy: { en: "Caption (Հայերեն)", hy: "Նկարագրություն (հայերեն)" },
+  captionRu: { en: "Caption (Russian)", hy: "Նկարագրություն (ռուսերեն)" },
   captionEnPlaceholder: { en: "e.g. 60x45 oil canvas — $200", hy: "օր.՝ 60x45 յուղաներկ կտավ — $200" },
   captionHyPlaceholder: { en: "Որոշակի հայերեն նկարագրություն", hy: "Որոշակի հայերեն նկարագրություն" },
+  captionRuPlaceholder: { en: "Описание на русском", hy: "Նկարագրություն ռուսերեն" },
   uploadButton: { en: "Upload to section", hy: "Վերբեռնել բաժին" },
   uploadingEllipsis: { en: "Uploading…", hy: "Վերբեռնվում է…" },
   preparingEllipsis: { en: "Preparing…", hy: "Պատրաստվում է…" },
@@ -46,6 +48,7 @@ const strings = {
   remove: { en: "Delete", hy: "Ջնջել" },
   confirmOne: { en: "Delete this image?", hy: "Ջնջե՞լ այս պատկերը։" },
   confirmMany: { en: "Delete {n} images?", hy: "Ջնջե՞լ {n} պատկեր։" },
+  moved: { en: "moved", hy: "տեղափոխված" },
   showMore: { en: "Show more ({n} left)", hy: "Ցույց տալ ավելին (մնացել է {n})" },
   selectImage: { en: "Select {f}", hy: "Ընտրել {f}" },
 

@@ -21,6 +21,7 @@ interface Img {
   category: string
   caption?: string
   caption_hy?: string
+  caption_ru?: string
   date?: string
   likes?: number
   w?: number
@@ -132,7 +133,12 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const T = (key: string) => t(key, lang)
   const byCat = (cat: string) => images.filter((i) => i.category === cat)
   const portrait = (i: Img) => (i.w || 1) / (i.h || 1) < 0.86
-  const cap = (i: Img) => (lang === "hy" ? i.caption_hy || i.caption || "" : i.caption || "")
+  const cap = (i: Img) =>
+    lang === "hy"
+      ? i.caption_hy || i.caption || ""
+      : lang === "ru"
+        ? i.caption_ru || i.caption || ""
+        : i.caption || ""
 
   const murals = useMemo(() => byCat("murals").filter(portrait), [images])
   const canvas = useMemo(() => byCat("canvas").filter(portrait), [images])

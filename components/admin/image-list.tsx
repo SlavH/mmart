@@ -14,6 +14,7 @@ interface CatalogImage {
   category: string
   caption?: string
   caption_hy?: string
+  caption_ru?: string
   date?: string
 }
 
@@ -34,8 +35,12 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
   const [visible, setVisible] = React.useState(60)
   const [selected, setSelected] = React.useState<Set<string>>(new Set())
   const [editing, setEditing] = React.useState<string | null>(null)
-  const [draft, setDraft] = React.useState({ caption: "", caption_hy: "", category: "murals" })
+  const [draft, setDraft] = React.useState({ caption: "", caption_hy: "", caption_ru: "", category: "murals" })
   const [busy, setBusy] = React.useState(false)
+  // Staged manual reordering: moves are applied locally and only persisted
+  // on Save; Cancel restores this snapshot.
+  const [snapshot, setSnapshot] = React.useState<CatalogImage[] | null>(null)
+  const [staged, setStaged] = React.useState<Set<string>>(new Set())
 
   const load = React.useCallback(async () => {
     setLoading(true)
@@ -61,7 +66,8 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
         (!q ||
           i.file.toLowerCase().includes(q) ||
           (i.caption || "").toLowerCase().includes(q) ||
-          (i.caption_hy || "").toLowerCase().includes(q))
+          (i.caption_hy || "").toLowerCase().includes(q) ||
+          (i.caption_ru || "").toLowerCase().includes(q))
     )
     if (newest) out = [...out].sort((a, b) => (b.date || "").localeCompare(a.date || ""))
     return out
@@ -74,55 +80,151 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
     groups[img.category].push(img)
   })
 
-  const mutate = async (fn: () => Promise<Response>) => {
+  // FLIP: capture card positions, then let the survivors glide to their new
+  // spots after a local reorder/deletion (no full container reload).
+  const captureRects = () => {
+    const map = new Map<string, DOMRect>()
+    document.querySelectorAll<HTMLElement>("[data-card-id]").forEach((el) => {
+      if (el.dataset.cardId) map.set(el.dataset.cardId, el.getBoundingClientRect())
+    })
+    return map
+  }
+  const playFlip = (before: Map<string, DOMRect>) => {
+    requestAnimationFrame(() => {
+      document.querySelectorAll<HTMLElement>("[data-card-id]").forEach((el) => {
+        const b = el.dataset.cardId ? before.get(el.dataset.cardId) : undefined
+        if (!b) return
+        const a = el.getBoundingClientRect()
+        const dx = b.left - a.left
+        const dy = b.top - a.top
+        if (!dx && !dy) return
+        el.animate(
+          [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+          { duration: 280, easing: "cubic-bezier(.2,.8,.3,1)" }
+        )
+      })
+    })
+  }
+
+  /** Moves a card one slot within its section locally; persisted on Save. */
+  const move = (id: string, dir: "up" | "down") => {
+    if (busy) return
+    const before = captureRects()
+    setSnapshot((s) => s ?? images)
+    setImages((prev) => {
+      const idx = prev.findIndex((i) => i.id === id)
+      if (idx < 0) return prev
+      const cat = prev[idx].category
+      let j = idx + (dir === "up" ? -1 : 1)
+      while (j >= 0 && j < prev.length && prev[j].category !== cat) j += dir === "up" ? -1 : 1
+      if (j < 0 || j >= prev.length) return prev
+      const next = [...prev]
+      ;[next[idx], next[j]] = [next[j], next[idx]]
+      return next
+    })
+    setStaged((prev) => new Set(prev).add(id))
+    playFlip(before)
+  }
+
+  const cancelOrder = () => {
+    if (!snapshot) return
+    const before = captureRects()
+    setImages(snapshot)
+    setSnapshot(null)
+    setStaged(new Set())
+    playFlip(before)
+  }
+
+  /** Persists the staged order, one request per affected section. */
+  const saveOrder = async () => {
+    if (!staged.size) return
+    const cats = Array.from(new Set(images.filter((i) => staged.has(i.id)).map((i) => i.category)))
     setBusy(true)
     try {
-      const res = await fn()
-      const data = await res.json().catch(() => ({}))
-      if (!data.ok) alert(data.error || adminT(lang, "nothingHappened"))
+      for (const cat of cats) {
+        const ids = images.filter((i) => i.category === cat).map((i) => i.id)
+        const res = await fetch("/api/upload", {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ category: cat, ids }),
+        })
+        const data = await res.json().catch(() => ({}))
+        if (!data.ok) {
+          alert(data.error || adminT(lang, "nothingHappened"))
+          return
+        }
+      }
+      setSnapshot(null)
+      setStaged(new Set())
     } catch {
       alert(adminT(lang, "nothingHappened"))
     } finally {
       setBusy(false)
-      await load()
     }
   }
 
-  const remove = (ids: string[]) => {
+  const remove = async (ids: string[]) => {
     if (!ids.length) return
     const msg =
       ids.length > 1
         ? adminT(lang, "confirmMany", { n: ids.length })
         : adminT(lang, "confirmOne")
     if (!confirm(msg)) return
+    const before = captureRects()
     setSelected(new Set())
-    mutate(() => fetch(`/api/upload?ids=${encodeURIComponent(ids.join(","))}`, { method: "DELETE" }))
+    setStaged((prev) => {
+      const next = new Set(prev)
+      ids.forEach((id) => next.delete(id))
+      return next
+    })
+    setSnapshot((s) => (s ? s.filter((i) => !ids.includes(i.id)) : s))
+    setImages((prev) => prev.filter((i) => !ids.includes(i.id)))
+    playFlip(before)
+    setBusy(true)
+    try {
+      const res = await fetch(`/api/upload?ids=${encodeURIComponent(ids.join(","))}`, { method: "DELETE" })
+      const data = await res.json().catch(() => ({}))
+      if (!data.ok) {
+        alert(data.error || adminT(lang, "nothingHappened"))
+        await load()
+      }
+    } catch {
+      alert(adminT(lang, "nothingHappened"))
+      await load()
+    } finally {
+      setBusy(false)
+    }
   }
-
-  const move = (id: string, reorder: "up" | "down") =>
-    mutate(() =>
-      fetch("/api/upload", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id, reorder }),
-      })
-    )
 
   const startEdit = (img: CatalogImage) => {
     setEditing(img.id)
-    setDraft({ caption: img.caption || "", caption_hy: img.caption_hy || "", category: img.category })
+    setDraft({ caption: img.caption || "", caption_hy: img.caption_hy || "", caption_ru: img.caption_ru || "", category: img.category })
   }
 
-  const save = () => {
+  const save = async () => {
     if (!editing) return
-    mutate(() =>
-      fetch("/api/upload", {
+    const id = editing
+    const patch = { ...draft }
+    setBusy(true)
+    try {
+      const res = await fetch("/api/upload", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: editing, ...draft }),
+        body: JSON.stringify({ id, ...patch }),
       })
-    )
-    setEditing(null)
+      const data = await res.json().catch(() => ({}))
+      if (!data.ok) {
+        alert(data.error || adminT(lang, "nothingHappened"))
+        return
+      }
+      // Update in place instead of reloading the whole library.
+      setImages((prev) => prev.map((i) => (i.id === id ? { ...i, ...patch } : i)))
+      setEditing(null)
+    } catch {
+      alert(adminT(lang, "nothingHappened"))
+    } finally {
+      setBusy(false)
+    }
   }
 
   const toggleSelected = (id: string) =>
@@ -169,6 +271,19 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
             {adminT(lang, "remove")} ({selected.size})
           </Button>
         )}
+        {staged.size > 0 && (
+          <div className="flex items-center gap-2 rounded-full border border-[var(--acc)] px-3 py-1">
+            <span className="text-xs text-muted-foreground">
+              {adminT(lang, "moved")} ({staged.size})
+            </span>
+            <Button size="sm" onClick={saveOrder} disabled={busy}>
+              {adminT(lang, "save")}
+            </Button>
+            <Button size="sm" variant="ghost" onClick={cancelOrder} disabled={busy}>
+              {adminT(lang, "cancel")}
+            </Button>
+          </div>
+        )}
       </div>
 
       {loading ? (
@@ -184,7 +299,14 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
               </h3>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 {groups[sec].map((img) => (
-                  <div key={img.id} className="relative rounded-lg border border-border bg-secondary">
+                  <div
+                    key={img.id}
+                    data-card-id={img.id}
+                    className={
+                      "relative rounded-lg border bg-secondary " +
+                      (staged.has(img.id) ? "border-[var(--acc)]" : "border-border")
+                    }
+                  >
                     <label className="absolute left-2 top-2 z-10 flex size-6 items-center justify-center rounded bg-background/80">
                       <input
                         type="checkbox"
@@ -206,6 +328,7 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
                       </p>
                       {img.caption && <p className="truncate text-xs">EN · {img.caption}</p>}
                       {img.caption_hy && <p className="truncate text-xs">HY · {img.caption_hy}</p>}
+                      {img.caption_ru && <p className="truncate text-xs">RU · {img.caption_ru}</p>}
                       <div className="flex flex-wrap gap-1 pt-1">
                         <Button size="sm" variant="outline" onClick={() => startEdit(img)} disabled={busy}>
                           {adminT(lang, "edit")}
@@ -233,6 +356,12 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
                             placeholder={adminT(lang, "captionHy")}
                             value={draft.caption_hy}
                             onChange={(e) => setDraft((d) => ({ ...d, caption_hy: e.target.value }))}
+                          />
+                          <Textarea
+                            rows={2}
+                            placeholder={adminT(lang, "captionRu")}
+                            value={draft.caption_ru}
+                            onChange={(e) => setDraft((d) => ({ ...d, caption_ru: e.target.value }))}
                           />
                           <select
                             value={draft.category}

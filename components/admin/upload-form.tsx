@@ -82,6 +82,7 @@ export function UploadForm({ lang, onUploaded }: UploadFormProps) {
   const [section, setSection] = React.useState("murals")
   const [captionEn, setCaptionEn] = React.useState("")
   const [captionHy, setCaptionHy] = React.useState("")
+  const [captionRu, setCaptionRu] = React.useState("")
   const [busy, setBusy] = React.useState(false)
   const [dragging, setDragging] = React.useState(false)
   const inputRef = React.useRef<HTMLInputElement>(null)
@@ -115,6 +116,7 @@ export function UploadForm({ lang, onUploaded }: UploadFormProps) {
         form.append("section", section)
         form.append("caption_en", captionEn)
         form.append("caption_hy", captionHy)
+        form.append("caption_ru", captionRu)
         form.append("image", main)
         if (thumb) form.append("thumb", thumb)
         patch(job.id, { status: "uploading" })
@@ -217,7 +219,7 @@ export function UploadForm({ lang, onUploaded }: UploadFormProps) {
         )}
       </div>
 
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         <div className="space-y-2">
           <label className="text-sm font-medium">{adminT(lang, "captionEn")}</label>
           <Textarea
@@ -233,6 +235,15 @@ export function UploadForm({ lang, onUploaded }: UploadFormProps) {
             value={captionHy}
             onChange={(e) => setCaptionHy(e.target.value)}
             placeholder={adminT(lang, "captionHyPlaceholder")}
+            rows={2}
+          />
+        </div>
+        <div className="space-y-2">
+          <label className="text-sm font-medium">{adminT(lang, "captionRu")}</label>
+          <Textarea
+            value={captionRu}
+            onChange={(e) => setCaptionRu(e.target.value)}
+            placeholder={adminT(lang, "captionRuPlaceholder")}
             rows={2}
           />
         </div>
