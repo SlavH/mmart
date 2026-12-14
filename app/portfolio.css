@@ -226,7 +226,9 @@ h1 {
   -webkit-mask-image: var(--m2);
   mask-image: var(--m2);
 }
-.painted-btn:hover { transform: translateY(-1px); }
+/* The paint trail follows the pointer; the cursor itself is hidden while
+   hovering so only the texture animation is visible. */
+.painted-btn:hover { transform: translateY(-1px); cursor: none; }
 .painted-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
 .painted-btn .hi {
   position: absolute;
