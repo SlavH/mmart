@@ -11,6 +11,7 @@ import { StaggerTestimonials } from "@/components/ui/stagger-testimonials"
 import { SiteFooter } from "@/components/ui/hexui-footer-4"
 import { ParallaxColumns } from "@/components/ui/parallax-columns"
 import { SitePreloader } from "@/components/site-preloader"
+import { SiteHeader } from "@/components/site-header"
 import { t, type Language } from "@/lib/translations"
 import enJson from "@/i18n/en.json"
 import hyJson from "@/i18n/hy.json"
@@ -52,7 +53,6 @@ const HY = {
 
 export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const [lang, setLang] = useState<Language>("en")
-  const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
     const stored = localStorage.getItem("mmart_lang") as Language | null
@@ -194,48 +194,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   return (
     <>
       <SitePreloader />
-      <header className="nav">
-        <a className="brand" href="#top">
-          MMART STUDIO
-        </a>
-        <button
-          className="menu"
-          aria-label="Menu"
-          aria-expanded={menuOpen}
-          onClick={() => setMenuOpen((o) => !o)}
-        >
-          {menuOpen ? "×" : "Menu"}
-        </button>
-        <nav id="nav" className={menuOpen ? "open" : ""}>
-          <a href="#murals" onClick={() => setMenuOpen(false)}>{T("nav.murals")}</a>
-          <a href="#canvas" onClick={() => setMenuOpen(false)}>{T("nav.canvas")}</a>
-          <a href="#clothing" onClick={() => setMenuOpen(false)}>{T("nav.clothing")}</a>
-          <a href="#process" onClick={() => setMenuOpen(false)}>{T("nav.process")}</a>
-          <a href="#about" onClick={() => setMenuOpen(false)}>{T("nav.about")}</a>
-          <a className="navcta" href="#contact" onClick={() => setMenuOpen(false)}>{T("nav.commission")}</a>
-          <span className="lang-switch" style={{ display: "flex", gap: 8, marginLeft: 12 }}>
-            {(["en", "hy", "ru"] as Language[]).map((l) => (
-              <button
-                key={l}
-                onClick={() => changeLang(l)}
-                style={{
-                  textTransform: "uppercase",
-                  fontSize: 12,
-                  letterSpacing: "0.08em",
-                  padding: "2px 8px",
-                  borderRadius: 999,
-                  border: "1px solid var(--line)",
-                  background: lang === l ? "var(--acc)" : "transparent",
-                  color: lang === l ? "#000" : "var(--grey)",
-                  cursor: "pointer",
-                }}
-              >
-                {l}
-              </button>
-            ))}
-          </span>
-        </nav>
-      </header>
+      <SiteHeader lang={lang} onLangChange={changeLang} />
 
       <main id="top">
         {/* Hero */}
