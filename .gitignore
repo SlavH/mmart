@@ -10,3 +10,6 @@ out/
 tsconfig.tsbuildinfo
 Images/
 
+.vercel
+.env*
+/Images
