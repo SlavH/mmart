@@ -12,6 +12,7 @@ import { SiteFooter } from "@/components/ui/hexui-footer-4"
 import { ParallaxColumns } from "@/components/ui/parallax-columns"
 import { SitePreloader } from "@/components/site-preloader"
 import { SiteHeader } from "@/components/site-header"
+import { usePaintMask } from "@/lib/use-paint-mask"
 import { t, type Language } from "@/lib/translations"
 import enJson from "@/i18n/en.json"
 import hyJson from "@/i18n/hy.json"
@@ -54,6 +55,7 @@ const HY = {
 export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const [lang, setLang] = useState<Language>("en")
   const heroBgRef = useRef<HTMLDivElement>(null)
+  const heroCtaRef = usePaintMask<HTMLAnchorElement>()
 
   useEffect(() => {
     const stored = localStorage.getItem("mmart_lang") as Language | null
@@ -225,6 +227,19 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
       <SiteHeader lang={lang} onLangChange={changeLang} />
 
       <main id="top">
+        {/* Shared displacement filters for the painted buttons */}
+        <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
+          <defs>
+            <filter id="painted-rough-gold" x="-8%" y="-40%" width="116%" height="180%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.05 0.3" numOctaves="3" seed="9" result="n" />
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="7" />
+            </filter>
+            <filter id="painted-rough-ig" x="-12%" y="-60%" width="124%" height="220%">
+              <feTurbulence type="fractalNoise" baseFrequency="0.028 0.2" numOctaves="4" seed="17" result="n" />
+              <feDisplacementMap in="SourceGraphic" in2="n" scale="13" />
+            </filter>
+          </defs>
+        </svg>
         {/* Hero */}
         <section className="hero">
           <div ref={heroBgRef} className="hero-bg" aria-hidden="true" />
@@ -235,7 +250,10 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             <p className="hy">{HY.hero}</p>
             <p className="lede">{T("hero.lede")}</p>
             <div className="actions">
-              <a className="btn" href="#contact">{T("hero.cta_commission")}</a>
+              <a ref={heroCtaRef} className="painted-btn painted-btn--gold" href="#contact">
+                <span>{T("hero.cta_commission")}</span>
+                <span className="hi" aria-hidden="true">{T("hero.cta_commission")}</span>
+              </a>
               <a className="link" href="#murals">{T("hero.cta_work")}</a>
             </div>
           </div>
@@ -366,18 +384,12 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
               buttonText={T("contact.ig")}
               buttonHref={IG_URL}
               buttonNewTab
+              buttonClassName="painted-btn painted-btn--ig"
               headlineColor="#eeeee6"
-              buttonColor="#e0694a"
-              buttonTextColor="#000000"
               backdropOpacity={90}
             />
           </div>
           <p className="lede">{T("contact.lede")}</p>
-          <div className="actions">
-            <a className="btn" id="ig" href={IG_URL} target="_blank" rel="noopener noreferrer">
-              {T("contact.ig")}
-            </a>
-          </div>
           <p className="small">{T("contact.small")}</p>
         </section>
       </main>

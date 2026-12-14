@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { useEffect, useRef, useState } from "react"
+import { usePaintMask } from "@/lib/use-paint-mask"
 
 /**
  * Edge Blur Marquee Hero by Cycloto (https://cycloto.com)
@@ -99,6 +100,8 @@ export interface EdgeBlurMarqueeHeroProps {
   buttonText?: string
   buttonHref?: string
   buttonNewTab?: boolean
+  /** Extra class on the button, e.g. a painted brushstroke style. */
+  buttonClassName?: string
   /** Max width of the text block in px. */
   contentWidth?: number
   /** Headline size on screens under 810px, in % of the desktop size. */
@@ -450,6 +453,7 @@ export function EdgeBlurMarqueeHero({
   buttonText = "Start building",
   buttonHref,
   buttonNewTab = false,
+  buttonClassName,
   contentWidth = 640,
   phoneTextScale = 60,
   children,
@@ -463,6 +467,7 @@ export function EdgeBlurMarqueeHero({
   style,
 }: EdgeBlurMarqueeHeroProps) {
   const reduceMotion = useReducedMotion()
+  const paintedBtnRef = usePaintMask<HTMLAnchorElement>(!!buttonClassName)
   const hintId = "ebm-hint-" + React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const rowCount = clamp(Math.round(rows || 3), 1, 3)
 
@@ -985,17 +990,27 @@ export function EdgeBlurMarqueeHero({
                 ) : null}
                 {buttonText ? (
                   <a
+                    ref={paintedBtnRef}
                     href={buttonHref || "#"}
                     target={buttonHref && buttonNewTab ? "_blank" : undefined}
                     rel={buttonHref && buttonNewTab ? "noopener noreferrer" : undefined}
                     onClick={buttonHref ? undefined : (e) => e.preventDefault()}
                     className={
-                      "pointer-events-auto mt-2 inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium no-underline transition-[transform,opacity] duration-200 hover:-translate-y-0.5 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
-                      (small ? "px-5 py-3 text-sm" : "px-6 py-3.5 text-base")
+                      buttonClassName
+                        ? "pointer-events-auto mt-2 no-underline " + buttonClassName
+                        : "pointer-events-auto mt-2 inline-flex items-center justify-center whitespace-nowrap rounded-full font-medium no-underline transition-[transform,opacity] duration-200 hover:-translate-y-0.5 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
+                          (small ? "px-5 py-3 text-sm" : "px-6 py-3.5 text-base")
                     }
-                    style={{ background: buttonColor, color: buttonTextColor }}
+                    style={buttonClassName ? undefined : { background: buttonColor, color: buttonTextColor }}
                   >
-                    {buttonText}
+                    {buttonClassName ? (
+                      <>
+                        <span>{buttonText}</span>
+                        <span className="hi" aria-hidden="true">{buttonText}</span>
+                      </>
+                    ) : (
+                      buttonText
+                    )}
                   </a>
                 ) : null}
               </>

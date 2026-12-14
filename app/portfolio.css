@@ -169,6 +169,87 @@ h1 {
 }
 .link:hover { color: var(--acc); }
 
+/* ===== Painted brushstroke buttons ===== */
+.painted-btn {
+  --tex: url("/textures/paint.jpg");
+  --m1: linear-gradient(#0000, #0000);
+  --m2: linear-gradient(#0000, #0000);
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 26px;
+  margin: 0 6px;
+  font: 500 13px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.painted-btn::before,
+.painted-btn::after {
+  content: "";
+  position: absolute;
+  inset: var(--pi, -2px -10px);
+  z-index: -1;
+}
+.painted-btn::before {
+  background-image: var(--paint-layers, var(--paint-grad));
+  background-size: var(--paint-sizes, auto);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-blend-mode: var(--paint-blend, normal);
+  filter: var(--paint-filter);
+}
+/* Paint grain over the stroke, revealed by the pointer trail */
+.painted-btn::after {
+  background: var(--tex) center / cover;
+  filter: var(--paint-tex-filter, none);
+  opacity: var(--paint-tex-opacity, 1);
+  -webkit-mask-image: var(--m2);
+  mask-image: var(--m2);
+}
+.painted-btn:hover { transform: translateY(-1px); }
+.painted-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 6px; }
+.painted-btn .hi {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: inherit;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  -webkit-mask-image: var(--m1);
+  mask-image: var(--m1);
+}
+
+/* Gold: the header's commission brushstroke */
+.painted-btn--gold {
+  --paint-grad: linear-gradient(100deg, #b88635, #d4a853 35%, #e0b862 60%, #b88635);
+  --paint-filter: url(#painted-rough-gold);
+  color: #1a1816;
+}
+
+/* Instagram: the same paint in different colours, a wider inset and a
+   heavier displacement, with the texture blended into the stroke itself. */
+.painted-btn--ig {
+  --paint-grad: linear-gradient(100deg, #f9ce34, #ff7a00 22%, #ee2a7b 55%, #6228d7);
+  --paint-layers: var(--tex), var(--paint-grad);
+  --paint-sizes: cover, auto;
+  --paint-blend: soft-light;
+  --paint-filter: url(#painted-rough-ig);
+  --paint-tex-filter: saturate(1.7) contrast(1.15) hue-rotate(-10deg);
+  --paint-tex-opacity: 0.85;
+  --pi: -6px -18px -5px -14px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(30, 0, 40, 0.5);
+}
+
 /* image slots */
 .slot {
   position: relative;
