@@ -138,7 +138,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const T = (key: string) => t(key, lang)
   const byCat = (cat: string) => images.filter((i) => i.category === cat)
   const portrait = (i: Img) => (i.w || 1) / (i.h || 1) < 0.86
-  const cap = (i: Img) => (lang === "hy" ? i.caption_hy || i.caption || "" : i.caption || i.caption_hy || "")
+  const cap = (i: Img) => (lang === "hy" ? i.caption_hy || i.caption || "" : i.caption || "")
 
   const murals = useMemo(() => byCat("murals").filter(portrait).sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
   const canvas = useMemo(() => byCat("canvas").filter(portrait).sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
@@ -249,7 +249,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             <TextReveal as="p" className="kicker" mode="fade" text={T("hero.kicker")} afterPreloader />
             <TextReveal as="h1" mode="roll" lines={["MMART", "STUDIO"]} afterPreloader />
             <TextReveal as="p" className="tag" mode="fade" text={T("hero.tag")} afterPreloader />
-            <TextReveal as="p" className="hy" mode="fade" text={HY.hero} afterPreloader />
+            {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.hero} afterPreloader />}
             <TextReveal as="p" className="lede" mode="fade" text={T("hero.lede")} afterPreloader />
             <div className="actions">
               <a ref={heroCtaRef} className="painted-btn painted-btn--gold" href="#contact">
@@ -266,7 +266,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <div className="head">
             <TextReveal as="p" className="kicker" mode="fade" text={countText("murals.kicker_template", "murals")} />
             <TextReveal as="h2" mode="roll" text={T("murals.head")} />
-            <TextReveal as="p" className="hy" mode="fade" text={HY.murals} />
+            {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.murals} />}
           </div>
           <CardsRotateSlider images={muralSliderItems} showCaptions={false} />
           <p className="more">{countText("murals.more", "murals")}</p>
@@ -277,7 +277,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <div className="head">
             <TextReveal as="p" className="kicker" mode="fade" text={countText("canvas.kicker_template", "canvas")} />
             <TextReveal as="h2" mode="roll" text={T("canvas.head")} />
-            <TextReveal as="p" className="hy" mode="fade" text={HY.canvas} />
+            {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.canvas} />}
           </div>
           <WindowGrid
             items={windowItems}
@@ -294,7 +294,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             <div>
               <TextReveal as="p" className="kicker" mode="fade" text={countText("clothing.kicker_template", "clothing")} />
               <TextReveal as="h2" mode="roll" text={T("clothing.head")} />
-              <TextReveal as="p" className="hy" mode="fade" text={HY.clothing} />
+              {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.clothing} />}
             </div>
           </div>
           <StaggerTestimonials items={clothingCardItems} autoplayMs={7000} />
@@ -374,7 +374,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         <section id="contact" className="cta" data-reveal>
           <TextReveal as="p" className="kicker" mode="fade" text={T("contact.kicker")} />
           <TextReveal as="h2" mode="roll" text={T("contact.head")} />
-          <TextReveal as="p" className="hy" mode="fade" text={HY.contact} />
+          {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.contact} />}
           <div style={{ height: 420, margin: "40px 0 8px", position: "relative", overflow: "hidden" }}>
             <EdgeBlurMarqueeHero
               rowImages={rowImages}

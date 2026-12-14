@@ -105,10 +105,23 @@ export function WindowGrid({ items, start = 0.26, duration = 1.4, className = ""
             };
             // Opens once the picture is properly on screen: its top 15% up from the bottom on the way down, or its
             // bottom 15% down from the top on the way back up, so you see it open either way.
-            ScrollTrigger.create({ trigger: el, start: "top 85%", end: "bottom 15%", onEnter: play, onEnterBack: play });
+            // onRefresh also opens it when the page loads already scrolled inside the section (the browser restores
+            // the scroll position after these triggers are created, so no enter event would ever fire).
+            ScrollTrigger.create({
+              trigger: el,
+              start: "top 85%",
+              end: "bottom 15%",
+              onEnter: play,
+              onEnterBack: play,
+              onRefresh: (self) => {
+                if (self.isActive) play();
+              },
+            });
             // Shuts again only once the picture is fully off the screen, out of sight, ready to open next time.
             ScrollTrigger.create({ trigger: el, start: "top bottom", end: "bottom top", onLeave: reset, onLeaveBack: reset });
           });
+          // Recalculate once everything is mounted so a restored scroll position is taken into account.
+          ScrollTrigger.refresh();
         },
       );
     },
