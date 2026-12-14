@@ -104,7 +104,6 @@ export function SiteHeader({ lang = "en", onLangChange }: SiteHeaderProps) {
     { href: "#murals", label: t("nav.murals", lang) },
     { href: "#canvas", label: t("nav.canvas", lang) },
     { href: "#clothing", label: t("nav.clothing", lang) },
-    { href: "#process", label: t("nav.process", lang) },
     { href: "#about", label: t("nav.about", lang) },
   ]
 

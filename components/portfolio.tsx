@@ -14,9 +14,6 @@ import { SitePreloader } from "@/components/site-preloader"
 import { SiteHeader } from "@/components/site-header"
 import { usePaintMask } from "@/lib/use-paint-mask"
 import { t, type Language } from "@/lib/translations"
-import enJson from "@/i18n/en.json"
-import hyJson from "@/i18n/hy.json"
-import ruJson from "@/i18n/ru.json"
 
 interface Img {
   id: string
@@ -46,7 +43,6 @@ const HY = {
   murals: "Որմնանկարներ",
   canvas: "Կտավներ",
   clothing: "Ձեռքով ներկված հագուստ",
-  process: "Ինչպես է աշխատում պատվերը",
   about: "Ստուդիայի մասին",
   contact: "Պատմեք ձեր պատի մասին",
 }
@@ -212,18 +208,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     [canvas, lang]
   )
 
-  const stepList = useMemo(() => {
-    const dict = lang === "hy" ? hyJson : lang === "ru" ? ruJson : enJson
-    const steps = (dict as { process?: { steps?: { num: string; head: string; body: string }[] } })?.process?.steps
-    if (Array.isArray(steps) && steps.length) return steps
-    return [
-      { num: "1", head: "Conversation", body: "" },
-      { num: "2", head: "Sketch", body: "" },
-      { num: "3", head: "Painting on site", body: "" },
-      { num: "4", head: "Finish", body: "" },
-    ]
-  }, [lang])
-
   const countText = (key: string, cat: string) =>
     T(key).replace("{count}", String(counts[cat] || 0))
 
@@ -329,22 +313,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         {/* Quote */}
         <section className="quote" data-reveal>
           <blockquote>{T("quote")}</blockquote>
-        </section>
-
-        {/* Process */}
-        <section id="process" data-reveal>
-          <div className="head">
-            <p className="kicker">{T("process.kicker")}</p>
-            <h2>{T("process.head")}</h2>
-            <p className="hy">{HY.process}</p>
-          </div>
-          <StaggerTestimonials
-            items={stepList.map((s) => ({
-              testimonial: s.body,
-              by: `${s.num} · ${s.head}`,
-            }))}
-            autoplayMs={7000}
-          />
         </section>
 
         {/* About */}
