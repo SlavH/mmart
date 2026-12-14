@@ -1,6 +1,7 @@
 "use client"
 
 import { SiInstagram } from "@icons-pack/react-simple-icons"
+import { Mail, Phone } from "lucide-react"
 import React, { useEffect, useId, useState } from "react"
 import { motion } from "motion/react"
 import { parse as parseFont } from "opentype.js"
@@ -318,6 +319,14 @@ const socialLinks = [
   { href: "https://instagram.com/_mm_art.1/", Icon: SiInstagram, label: "Instagram" },
 ]
 
+// Contact + gallery profile links (tracking parameters stripped).
+const contactLinks = [
+  { href: "tel:+37498515592", label: "+37498515592", Icon: Phone },
+  { href: "mailto:malixanyan9@gmail.com", label: "malixanyan9@gmail.com", Icon: Mail },
+  { href: "https://www.artpal.com/Malixanyan", label: "ArtPal" },
+  { href: "https://www.saatchiart.com/account/profile/2416789", label: "Saatchi Art" },
+]
+
 const currentYear = new Date().getFullYear()
 
 export function SiteFooter() {
@@ -343,8 +352,20 @@ export function SiteFooter() {
           <div className="order-2 flex w-full items-center justify-between md:contents">
             <p className="text-sm md:order-1">© {currentYear}</p>
 
-            <div className="md:order-3">
+            <div className="md:order-3 flex flex-col items-center gap-2 md:items-end">
               <NavSns links={socialLinks} />
+              <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm md:justify-end">
+                {contactLinks.map(({ href, label, Icon }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+                  >
+                    {Icon ? <Icon size={14} aria-hidden="true" /> : null}
+                    <span>{label}</span>
+                  </a>
+                ))}
+              </div>
             </div>
           </div>
         </div>
