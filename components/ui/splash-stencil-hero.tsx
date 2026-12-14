@@ -824,7 +824,9 @@ export default function SplashStencilHero({
       data-audit-noscroll=""
       style={{ height, background: PAPER, color: INK, ["--ssh-g" as string]: "24px" } as React.CSSProperties}
     >
-      <style>{SS_CSS}</style>
+      {/* Raw-text <style>: inject as HTML, else React escapes quotes on the server
+          and hydration sees "&quot;" where the client rendered '"'. */}
+      <style dangerouslySetInnerHTML={{ __html: SS_CSS }} />
       <canvas ref={canvasRef} className="ssh-canvas" aria-hidden="true" />
       <h1 ref={wordRef} className="ssh-word">{word}</h1>
       <div ref={barRef} className="ssh-sr" role="progressbar" aria-label="Loading" aria-valuemin={0} aria-valuemax={100} aria-valuenow={0} />
