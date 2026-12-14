@@ -87,46 +87,34 @@ a { color: inherit; text-decoration: none; }
 /* ===== Sections ===== */
 section { padding: 96px var(--m) 0; }
 
-/* ===== Hero — fixed overlap ===== */
+/* ===== Hero — full-bleed background ===== */
 .hero {
+  position: relative;
+  isolation: isolate;
   display: grid;
-  grid-template-columns: 1fr 0.95fr;
-  gap: var(--m);
-  min-height: calc(100 * min(var(--vh, 1vh), 1vh)) !important;
+  grid-template-columns: 1fr;
   align-items: center;
-  position: relative;
+  min-height: calc(100 * min(var(--vh, 1vh), 1vh)) !important;
+  background: url("/hero-bg.jpg") center / cover no-repeat;
+  overflow: hidden;
 }
-.hero-text {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding-bottom: 40px;
-  z-index: 2;
-}
-.hero-art {
-  position: relative;
-  z-index: 1;
-}
-/* Left image uses the round-top overlapping style */
-.hero-img.hero-overlap .slot.has {
-  aspect-ratio: 4 / 5;
-  height: auto;
-}
-.hero-img.hero-overlap .slot.has img {
-  height: 100%;
-  object-fit: cover;
-  border-radius: 999px 999px 0 0;
-  position: relative;
-  z-index: 2;
-}
-/* Subtle drop shadow behind hero image for depth */
-.hero-img.hero-overlap::before {
+/* Soft dark veil so the text stays readable on the artwork */
+.hero::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(600px 400px at 60% 40%, rgba(224,105,74,0.15), transparent 60%);
   z-index: 0;
+  background: linear-gradient(90deg, rgba(14, 10, 10, 0.82) 0%, rgba(14, 10, 10, 0.55) 45%, rgba(14, 10, 10, 0.2) 100%);
   pointer-events: none;
+}
+.hero-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 720px;
+  padding-bottom: 40px;
+  z-index: 2;
 }
 h1 {
   font-size: clamp(60px, 8.4vw, 128px);
@@ -538,10 +526,7 @@ footer {
   }
   .nav > nav.open { display: flex; }
   .menu { display: block; }
-  .hero { grid-template-columns: 1fr; padding-top: 40px; }
-  .hero-art { order: -1; height: auto; min-height: 0; }
-  .hero-img { width: 76%; height: 90%; position: absolute; left: 0; top: 0; }
-  .hero-img2 { width: 44%; height: 46%; right: 4%; }
+  .hero { padding-top: 40px; }
   .grid3 { grid-template-columns: repeat(2, 1fr); }
   .murals-grid { grid-template-columns: repeat(2, 1fr); }
   .clothing-grid { grid-template-columns: 1fr; }
@@ -574,8 +559,6 @@ footer {
   .editorial-item { grid-template-columns: 1fr; gap: 24px; }
   .masonry-collage { column-count: 1; }
   .steps { grid-template-columns: 1fr; }
-  .hero-img { width: 80%; }
-  .hero-img2 { width: 50%; height: 40%; right: 2%; }
   .mural-hero-strip { grid-template-columns: 1fr; gap: 20px; }
   .slider-track figure { width: clamp(200px, 90vw, 340px); }
   .navcta { width: auto; }
@@ -588,9 +571,7 @@ footer {
   .btn { width: 100%; text-align: center; }
   .arrows button { border-radius: 999px; }
   /* Hero mobile */
-  .hero { grid-template-columns: 1fr; padding-top: 40px; }
-  .hero-art { order: -1; height: auto; min-height: 0; }
-  .hero-img { width: 76%; height: 90%; position: absolute; left: 0; top: 0; }
+  .hero { padding-top: 40px; }
   /* Murals mobile strip */
   .strip-track { padding: 12px 0; }
   .strip-track figure { width: clamp(100px, 75vw, 180px); }

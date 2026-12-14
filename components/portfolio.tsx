@@ -127,8 +127,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     return rows
   }, [canvas, lang])
 
-  const heroImg = murals[0]
-
   // Murals rotate-slider cards. A capped subset keeps the pinned track a
   // reasonable length (each card adds ~43vw of horizontal travel).
   const muralSliderItems = useMemo(
@@ -199,22 +197,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
       <main id="top">
         {/* Hero */}
         <section className="hero">
-          <div className="hero-art">
-            <div className="hero-img hero-overlap">
-              <div className="slot has">
-                {heroImg && (
-                  <img
-                    className={`gallery-img ${portrait(heroImg) ? "r45" : ""}`}
-                    src={DATA_ROOT + heroImg.file}
-                    alt={cap(heroImg) || heroImg.file}
-                    loading="lazy"
-                    width={heroImg.w}
-                    height={heroImg.h}
-                  />
-                )}
-              </div>
-            </div>
-          </div>
           <div className="hero-text">
             <p className="kicker">{T("hero.kicker")}</p>
             <h1>MMART<br />STUDIO</h1>
