@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Cormorant, Inter, Noto_Sans_Armenian } from "next/font/google"
+import { Cormorant, Inter, Noto_Sans_Armenian, Playfair_Display } from "next/font/google"
 import "./globals.css"
 import "./portfolio.css"
 
@@ -23,6 +23,13 @@ const notoSansArmenian = Noto_Sans_Armenian({
   display: "swap",
 })
 
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-playfair",
+  display: "swap",
+})
+
 export const metadata: Metadata = {
   title: "MMART STUDIO — Portfolio",
   description: "Murals, canvases, and clothing. Hand-painted works by MMART STUDIO in Yerevan.",
@@ -35,7 +42,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" className={`${inter.className} ${cormorant.className} ${notoSansArmenian.className}`}>
+    <html lang="en" className={`${inter.className} ${cormorant.className} ${notoSansArmenian.className} ${playfair.variable}`}>
       <body>{children}</body>
     </html>
   )

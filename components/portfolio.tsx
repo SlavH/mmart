@@ -126,6 +126,13 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     }
   }, [])
 
+  const aboutHead = useMemo(() => {
+    const text = t("about.head", lang)
+    const words = text.trim().split(/\s+/)
+    if (words.length < 4) return { main: text, accent: "" }
+    return { main: words.slice(0, -2).join(" "), accent: words.slice(-2).join(" ") }
+  }, [lang])
+
   const changeLang = (next: Language) => {
     setLang(next)
     localStorage.setItem("mmart_lang", next)
@@ -140,6 +147,16 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const canvas = useMemo(() => byCat("canvas").filter(portrait).sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
   const clothing = useMemo(() => byCat("clothing").sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
   const other = useMemo(() => byCat("other").sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
+
+  // Two portrait works for the About artboard (palette + studio photo slots).
+  const aboutImgs = useMemo(() => {
+    const portraitFirst = [...other].sort((a, b) => {
+      const pa = (a.w || 1) / (a.h || 1) < 1 ? 0 : 1
+      const pb = (b.w || 1) / (b.h || 1) < 1 ? 0 : 1
+      return pa - pb
+    })
+    return [portraitFirst[1] || portraitFirst[0], portraitFirst[2] || portraitFirst[1] || portraitFirst[0]]
+  }, [other])
 
   const counts = useMemo(() => {
     const c: Record<string, number> = {}
@@ -331,12 +348,43 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </section>
 
         {/* About */}
-        <section id="about" className="about" data-reveal>
-          <div className="about-text">
-            <p className="kicker">{T("about.kicker")}</p>
-            <h2>{T("about.head")}</h2>
-            <p className="hy">{HY.about}</p>
-            <div className="about-copy">
+        <section id="about" className="about" data-reveal aria-label="About MMART Studio">
+          <div className="rule-top" aria-hidden="true" />
+          <figure className="photo-palette">
+            {aboutImgs[0] && (
+              <img
+                src={DATA_ROOT + aboutImgs[0].file}
+                alt={cap(aboutImgs[0]) || aboutImgs[0].file}
+                loading="lazy"
+                width={aboutImgs[0].w}
+                height={aboutImgs[0].h}
+              />
+            )}
+          </figure>
+          <figure className="photo-studio">
+            {aboutImgs[1] && (
+              <img
+                src={DATA_ROOT + aboutImgs[1].file}
+                alt={cap(aboutImgs[1]) || aboutImgs[1].file}
+                loading="lazy"
+                width={aboutImgs[1].w}
+                height={aboutImgs[1].h}
+              />
+            )}
+          </figure>
+          <div className="rule-bottom" aria-hidden="true" />
+          <div className="editorial-col">
+            <p className="eyebrow">{T("about.kicker")}</p>
+            <h2 className="headline">
+              {aboutHead.main}
+              {aboutHead.accent && (
+                <>
+                  <br />
+                  <span className="accent">{aboutHead.accent}</span>
+                </>
+              )}
+            </h2>
+            <div className="body-copy">
               <p>{T("about.p1")}</p>
               <p>{T("about.p2")}</p>
               <p>
@@ -345,24 +393,10 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
                   .replace("{canvas}", String(counts.canvas || 0))
                   .replace("{clothing}", String(counts.clothing || 0))}
               </p>
-              <p>{T("about.p4")}</p>
             </div>
+            <p className="sub-eyebrow">{T("contact.kicker")}</p>
+            <p className="philosophy-copy">{T("about.p4")}</p>
           </div>
-          <figure className="about-img">
-            <div className="slot has">
-              {other[1] && (
-                <img
-                  className="gallery-img"
-                  src={DATA_ROOT + other[1].file}
-                  alt={cap(other[1]) || other[1].file}
-                  loading="lazy"
-                  width={other[1].w}
-                  height={other[1].h}
-                />
-              )}
-            </div>
-            {other[1] && <figcaption>{cap(other[1]) || "MMART Studio"}</figcaption>}
-          </figure>
         </section>
 
         {/* Commission / Contact with the marquee */}
