@@ -931,3 +931,155 @@ footer {
   .tr-root[data-active="true"] .tr-item { transform: none; }
   .tr-root .tr-char-fade { animation: none !important; opacity: 1; }
 }
+
+/* ===== Fan deck image viewer (canvas / clothing / other) ===== */
+.fd {
+  --fd-w: clamp(230px, 26vw, 330px);
+  --fd-h: calc(var(--fd-w) * 1.28);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+  margin-top: 32px;
+  padding: 10px 0 4px;
+}
+.fd__hand {
+  position: relative;
+  width: var(--fd-w);
+  height: var(--fd-h);
+  touch-action: pan-y;
+}
+.fd__card {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 0;
+  border: 1px solid rgba(238, 238, 230, 0.16);
+  border-radius: 12px;
+  background: #171211;
+  overflow: hidden;
+  cursor: pointer;
+  color: var(--ink);
+  text-align: left;
+  transform-origin: 50% 105%;
+  transition:
+    transform 0.55s cubic-bezier(0.22, 0.9, 0.3, 1.12),
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+  transform:
+    translateX(calc(var(--f) * var(--sp, 12px)))
+    translateY(calc(var(--i) * 2px + var(--f) * var(--f) * var(--arc, 0px) + var(--lift, 0px)))
+    rotate(calc(var(--r) + var(--f) * var(--rot, 0deg)))
+    scale(var(--scale, 1));
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  will-change: transform;
+}
+.fd[data-open] .fd__card {
+  --sp: clamp(56px, 9.5vw, 132px);
+  --rot: 15deg;
+  --arc: -78px;
+}
+.fd[data-open] .fd__card[data-over] {
+  --lift: -18px;
+  --scale: 1.02;
+  border-color: rgba(238, 238, 230, 0.4);
+}
+.fd__card[data-lift] {
+  z-index: 200 !important;
+  --lift: -84px;
+  --scale: 1.04;
+}
+.fd__card:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: 4px;
+}
+.fd__art { position: absolute; inset: 0; }
+.fd__art img,
+.fd__art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fd__body {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 48px 16px 14px;
+  background: linear-gradient(to top, rgba(10, 8, 7, 0.85), rgba(10, 8, 7, 0.35) 55%, transparent);
+  pointer-events: none;
+}
+.fd__meta {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tint, var(--acc));
+}
+.fd__title {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: Cormorant, "Noto Serif Armenian", serif;
+  font-size: 17px;
+  line-height: 1.15;
+}
+.fd__blurb {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.35;
+  color: rgba(238, 238, 230, 0.75);
+}
+.fd__blurb:empty { display: none; }
+.fd__ctl {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--grey);
+}
+.fd__ctl span {
+  min-width: 24ch;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fd__ctl button {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.fd__ctl button:hover { background: var(--ink); color: var(--bone); border-color: var(--ink); }
+.fd__ctl button:disabled { opacity: 0.35; cursor: default; }
+.fd__ctl button:disabled:hover { background: transparent; color: var(--ink); border-color: var(--line); }
+/* Paper theme (kept for reuse; the site uses night) */
+.fd--paper .fd__card { background: #f4efe6; color: #221c18; border-color: rgba(0, 0, 0, 0.12); }
+.fd--paper .fd__body {
+  background: linear-gradient(to top, rgba(244, 239, 230, 0.92), rgba(244, 239, 230, 0.4) 55%, transparent);
+}
+.fd--paper .fd__blurb { color: rgba(34, 28, 24, 0.7); }
+.fd--paper .fd__ctl { color: #5a5048; }
+.fd--paper .fd__ctl button { color: #221c18; border-color: rgba(0, 0, 0, 0.2); }
+
+@media (max-width: 640px) {
+  .fd { --fd-w: min(64vw, 250px); }
+  .fd[data-open] .fd__card { --sp: clamp(40px, 13vw, 64px); --rot: 12deg; --arc: -60px; }
+  .fd__ctl span { min-width: 0; max-width: 52vw; }
+}
