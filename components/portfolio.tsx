@@ -10,6 +10,7 @@ import CardsRotateSlider from "@/components/ui/cards-rotate-slider"
 import { StaggerTestimonials } from "@/components/ui/stagger-testimonials"
 import { SiteFooter } from "@/components/ui/hexui-footer-4"
 import { ParallaxColumns } from "@/components/ui/parallax-columns"
+import { SitePreloader } from "@/components/site-preloader"
 import { t, type Language } from "@/lib/translations"
 import enJson from "@/i18n/en.json"
 import hyJson from "@/i18n/hy.json"
@@ -192,6 +193,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
 
   return (
     <>
+      <SitePreloader />
       <header className="nav">
         <a className="brand" href="#top">
           MMART STUDIO
