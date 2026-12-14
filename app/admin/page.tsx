@@ -12,6 +12,7 @@ type Lang = "en" | "hy"
 export default function AdminPage() {
   const [loggedIn, setLoggedIn] = React.useState(false)
   const [adminKey, setAdminKey] = React.useState("")
+  const [refreshKey, setRefreshKey] = React.useState(0)
   const [error, setError] = React.useState("")
   const [lang, setLang] = React.useState<Lang>("en")
 
@@ -53,6 +54,8 @@ export default function AdminPage() {
     if (!data.ok) {
       throw new Error(data.error || "Upload failed")
     }
+    // Refresh the image library so the new work shows up immediately.
+    setRefreshKey((k) => k + 1)
   }
 
   const handleDelete = async (id: string) => {
@@ -110,7 +113,7 @@ export default function AdminPage() {
           <UploadForm lang={lang} onUpload={handleUpload} />
         </div>
         <div className="lg:col-span-7">
-          <ImageList lang={lang} onDelete={handleDelete} />
+          <ImageList lang={lang} onDelete={handleDelete} refreshKey={refreshKey} />
         </div>
       </div>
     </div>

@@ -130,7 +130,7 @@ export function UploadForm({ lang, onUpload }: UploadFormProps) {
           <Textarea
             value={captionHy}
             onChange={(e) => setCaptionHy(e.target.value)}
-            placeholder="Որոշակի հայերեն వివರಣೆ"
+            placeholder="Որոշակի հայերեն նկարագրություն"
             rows={2}
           />
         </div>

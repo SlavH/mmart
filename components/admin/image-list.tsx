@@ -16,6 +16,8 @@ interface CatalogImage {
 interface ImageListProps {
   lang: "en" | "hy" | "ru"
   onDelete: (id: string) => Promise<void>
+  /** Bump to reload the library (e.g. after an upload). */
+  refreshKey?: number
 }
 
 const SECTION_LABELS: Record<string, Record<string, string>> = {
@@ -24,13 +26,13 @@ const SECTION_LABELS: Record<string, Record<string, string>> = {
   ru: { murals: "Мюралы", canvas: "Холсты", clothing: "Одежда", other: "Другое" },
 }
 
-export function ImageList({ lang, onDelete }: ImageListProps) {
+export function ImageList({ lang, onDelete, refreshKey = 0 }: ImageListProps) {
   const [images, setImages] = React.useState<CatalogImage[]>([])
   const [loading, setLoading] = React.useState(true)
 
   React.useEffect(() => {
     loadImages()
-  }, [])
+  }, [refreshKey])
 
   async function loadImages() {
     try {
