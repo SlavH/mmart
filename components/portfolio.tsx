@@ -140,10 +140,10 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const portrait = (i: Img) => (i.w || 1) / (i.h || 1) < 0.86
   const cap = (i: Img) => (lang === "hy" ? i.caption_hy || i.caption || "" : i.caption || "")
 
-  const murals = useMemo(() => byCat("murals").filter(portrait).sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
-  const canvas = useMemo(() => byCat("canvas").filter(portrait).sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
-  const clothing = useMemo(() => byCat("clothing").sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
-  const other = useMemo(() => byCat("other").sort((a, b) => (b.likes || 0) - (a.likes || 0)), [images])
+  const murals = useMemo(() => byCat("murals").filter(portrait), [images])
+  const canvas = useMemo(() => byCat("canvas").filter(portrait), [images])
+  const clothing = useMemo(() => byCat("clothing"), [images])
+  const other = useMemo(() => byCat("other"), [images])
 
   // Two portrait works for the About artboard (palette + studio photo slots).
   const aboutImgs = useMemo(() => {

@@ -22,6 +22,7 @@ export interface CatalogEntry {
   likes: number
   w: number
   h: number
+  sort?: number
 }
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL
@@ -72,7 +73,9 @@ export async function getCatalog(): Promise<CatalogEntry[]> {
   if (sb) {
     const { data, error } = await sb
       .from(TABLE)
-      .select("id,file,category,caption,caption_hy,date,likes,w,h")
+      .select("id,file,category,caption,caption_hy,date,likes,w,h,sort")
+      .order("category", { ascending: true })
+      .order("sort", { ascending: true })
       .order("created_at", { ascending: true })
     if (!error && data && data.length > 0) return data as CatalogEntry[]
     if (error) throw new Error(`Supabase catalog read failed: ${error.message}`)
@@ -90,11 +93,67 @@ export async function getCatalog(): Promise<CatalogEntry[]> {
 export async function appendCatalogEntry(entry: CatalogEntry): Promise<void> {
   const sb = getSupabase()
   if (sb) {
-    const { error } = await sb.from(TABLE).insert(entry)
+    // New works go to the end of their section's hand-ordered list.
+    const { data: last } = await sb
+      .from(TABLE)
+      .select("sort")
+      .eq("category", entry.category)
+      .order("sort", { ascending: false })
+      .limit(1)
+    const sort = ((last?.[0]?.sort as number) ?? 0) + 1
+    const { error } = await sb.from(TABLE).insert({ ...entry, sort })
     if (error) throw new Error(`Supabase insert failed: ${error.message}`)
     return
   }
   await kvAppend(entry)
+}
+
+/** Edits an existing catalog entry (captions, section). */
+export async function updateCatalogEntry(
+  id: string,
+  patch: Partial<Pick<CatalogEntry, "caption" | "caption_hy" | "category">>
+): Promise<void> {
+  const sb = getSupabase()
+  if (sb) {
+    const { error } = await sb.from(TABLE).update(patch).eq("id", id)
+    if (error) throw new Error(`Supabase update failed: ${error.message}`)
+    return
+  }
+  throw new Error("Editing needs the Supabase backend")
+}
+
+/** Swaps a work with its neighbour inside its section (manual ordering). */
+export async function moveCatalogEntry(id: string, direction: "up" | "down"): Promise<void> {
+  const sb = getSupabase()
+  if (!sb) throw new Error("Reordering needs the Supabase backend")
+  const { data: row, error } = await sb
+    .from(TABLE)
+    .select("id,category,sort")
+    .eq("id", id)
+    .single()
+  if (error || !row) throw new Error("Work not found")
+
+  // The adjacent work in the same section, in the direction of the move.
+  const base = sb.from(TABLE).select("id,sort").eq("category", row.category)
+  const query = direction === "up" ? base.lt("sort", row.sort) : base.gt("sort", row.sort)
+  const { data: otherRows } = await query
+    .order("sort", { ascending: direction !== "up" })
+    .limit(1)
+  const other = otherRows?.[0]
+  if (!other) return // already first/last
+
+  await sb.from(TABLE).update({ sort: other.sort }).eq("id", row.id)
+  await sb.from(TABLE).update({ sort: row.sort }).eq("id", other.id)
+}
+
+export async function removeCatalogEntries(ids: string[]): Promise<void> {
+  const sb = getSupabase()
+  if (sb) {
+    const { error } = await sb.from(TABLE).delete().in("id", ids)
+    if (error) throw new Error(`Supabase delete failed: ${error.message}`)
+    return
+  }
+  for (const id of ids) await kvRemove(id)
 }
 
 export async function removeCatalogEntry(id: string): Promise<void> {
