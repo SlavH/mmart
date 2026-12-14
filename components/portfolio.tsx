@@ -3,7 +3,7 @@
 /* Portfolio page restored to the original design system (portfolio.css),
    keeping the EdgeBlurMarqueeHero in the commission section at the bottom. */
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { EdgeBlurMarqueeHero } from "@/components/hero/edge-blur-marquee-hero"
 import { WindowGrid } from "@/components/ui/window-grid"
 import CardsRotateSlider from "@/components/ui/cards-rotate-slider"
@@ -53,6 +53,7 @@ const HY = {
 
 export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const [lang, setLang] = useState<Language>("en")
+  const heroBgRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const stored = localStorage.getItem("mmart_lang") as Language | null
@@ -91,6 +92,35 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     return () => {
       io.disconnect()
       clearTimeout(failsafe)
+    }
+  }, [])
+
+  // Hero background parallax: the artwork drifts slower than the page while
+  // scrolling from the hero into the murals. The background layer is
+  // oversized (inset -22%) so it always stays covered.
+  useEffect(() => {
+    const bg = heroBgRef.current
+    if (!bg) return
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    let raf = 0
+    const update = () => {
+      raf = 0
+      const section = bg.parentElement
+      if (!section) return
+      const rect = section.getBoundingClientRect()
+      const progress = Math.max(0, Math.min(-rect.top, rect.height))
+      bg.style.transform = `translate3d(0, ${(progress * 0.2).toFixed(1)}px, 0)`
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update)
+    }
+    window.addEventListener("scroll", onScroll, { passive: true })
+    window.addEventListener("resize", onScroll)
+    update()
+    return () => {
+      window.removeEventListener("scroll", onScroll)
+      window.removeEventListener("resize", onScroll)
+      if (raf) cancelAnimationFrame(raf)
     }
   }, [])
 
@@ -197,6 +227,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
       <main id="top">
         {/* Hero */}
         <section className="hero">
+          <div ref={heroBgRef} className="hero-bg" aria-hidden="true" />
           <div className="hero-text">
             <p className="kicker">{T("hero.kicker")}</p>
             <h1>MMART<br />STUDIO</h1>

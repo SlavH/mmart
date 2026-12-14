@@ -87,7 +87,7 @@ a { color: inherit; text-decoration: none; }
 /* ===== Sections ===== */
 section { padding: 96px var(--m) 0; }
 
-/* ===== Hero — full-bleed background ===== */
+/* ===== Hero — full-bleed background with scroll parallax ===== */
 .hero {
   position: relative;
   isolation: isolate;
@@ -95,15 +95,23 @@ section { padding: 96px var(--m) 0; }
   grid-template-columns: 1fr;
   align-items: center;
   min-height: calc(100 * min(var(--vh, 1vh), 1vh)) !important;
-  background: url("/hero-bg.jpg") center / cover no-repeat;
   overflow: hidden;
+}
+/* Oversized layer so the parallax drift never exposes an edge. */
+.hero-bg {
+  position: absolute;
+  inset: -22% 0;
+  z-index: 0;
+  background: url("/hero-bg.jpg") center / cover no-repeat;
+  will-change: transform;
+  pointer-events: none;
 }
 /* Soft dark veil so the text stays readable on the artwork */
 .hero::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   background: linear-gradient(90deg, rgba(14, 10, 10, 0.82) 0%, rgba(14, 10, 10, 0.55) 45%, rgba(14, 10, 10, 0.2) 100%);
   pointer-events: none;
 }
