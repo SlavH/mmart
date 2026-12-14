@@ -171,7 +171,9 @@ export function WindowGrid({ items, start = 0.26, duration = 1.4, className = ""
                 </div>
               </div>
             </div>
-            <p className="mt-3 text-[13px] leading-5 tracking-[0.01em] text-current/70 transition-colors duration-500 group-hover:text-current">{it.title}</p>
+            {it.title ? (
+              <p className="mt-3 text-[13px] leading-5 tracking-[0.01em] text-current/70 transition-colors duration-500 group-hover:text-current">{it.title}</p>
+            ) : null}
           </>
         );
         return (

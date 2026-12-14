@@ -52,12 +52,13 @@
     "head": "Other works"
   },
   "about": {
-    "kicker": "About the studio",
-    "head": "What your room is missing.",
-    "p1": "MMART STUDIO is a painter's studio in Yerevan. We work on walls, canvas and fabric, and use oil, acrylic and house paint, depending on the surface.",
-    "p2": "Most commissions begin with a plain wall and a short talk. We look at the light, the street and the people who use the room, then we draw directly on the surface.",
-    "p3": "The studio has painted {murals} murals, {canvas} canvases and {clothing} pieces of clothing. Every one is painted by hand, never printed.",
-    "p4": "We take two slots per month so each wall gets full attention."
+    "kicker": "About",
+    "head": "Meruzhan Alikhanyan",
+    "tagline": "Painter | Portraits | Decorative wall art",
+    "p1": "Meruzhan Alikhanyan is an Armenian artist from the city of Alaverdi. For him art is a distinctive language of self-expression through which he conveys feelings, ideas and his own perception of beauty.",
+    "p2": "His works stand out with an individual approach, rich colour solutions and special attention to detail. Each piece is created with its own idea and creative thinking, striving to unite the beauty of classical art with contemporary means of artistic expression.",
+    "p3": "Meruzhan paints portraits on canvas, takes on individual commissions and decorates walls. He works on residential interiors as well as public buildings, schools, kindergartens, cafés and various business spaces.",
+    "p4": "His goal is to turn ordinary spaces into unique environments, giving them personality and warmth through art."
   },
   "contact": {
     "kicker": "Start a commission",

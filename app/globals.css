@@ -5,14 +5,14 @@
 @layer base {
   :root {
     /* HSL channel values (h s% l%) so hsl(var(--token)) resolves correctly.
-       Palette: bone #0e0a0a, ink #eeeee6, accent #e0694a, slot #1c1514. */
+       Palette: bone #0e0a0a, ink #eeeee6, accent #c59b4d, slot #1c1514. */
     --background: 0 16.7% 4.7%;
     --foreground: 60 19% 91.8%;
     --card: 7.5 16.7% 9.4%;
     --card-foreground: 60 19% 91.8%;
     --popover: 7.5 16.7% 9.4%;
     --popover-foreground: 60 19% 91.8%;
-    --primary: 12.4 70.8% 58.4%;
+    --primary: 39 50.8% 53.7%;
     --primary-foreground: 0 0% 0%;
     --secondary: 7.5 16.7% 9.4%;
     --secondary-foreground: 60 19% 91.8%;

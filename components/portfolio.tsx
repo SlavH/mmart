@@ -168,7 +168,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     if (!list.length) return []
     const rows: { src: string; alt?: string }[][] = [[], [], []]
     list.forEach((img, i) => {
-      rows[i % 3].push({ src: imgSrc(img.file), alt: cap(img) || img.file })
+      rows[i % 3].push({ src: imgSrc(img.file), alt: cap(img) })
     })
     return rows
   }, [canvas, lang])
@@ -203,8 +203,8 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     () =>
       canvas.slice(0, 16).map((img) => ({
         src: imgSrc(img.file),
-        alt: cap(img) || img.file,
-        title: cap(img) || img.file,
+        alt: cap(img),
+        title: cap(img),
       })),
     [canvas, lang]
   )
@@ -217,7 +217,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     () =>
       other.slice(0, 30).map((img) => ({
         src: imgSrc(img.file),
-        alt: cap(img) || img.file,
+        alt: cap(img),
         aspect: img.w && img.h ? img.w / img.h : undefined,
       })),
     [other, lang]
@@ -269,7 +269,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             {lang === "hy" && <TextReveal as="p" className="hy" mode="fade" text={HY.murals} />}
           </div>
           <CardsRotateSlider images={muralSliderItems} showCaptions={false} />
-          <p className="more">{countText("murals.more", "murals")}</p>
         </section>
 
         {/* Canvas: window-grid collage */}
@@ -285,7 +284,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             duration={1.4}
             className="text-[var(--ink)]"
           />
-          <p className="more">{countText("canvas.more", "canvas")}</p>
         </section>
 
         {/* Clothing: horizontally scrollable card row */}
@@ -317,13 +315,13 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         </section>
 
         {/* About */}
-        <section id="about" className="about" data-reveal aria-label="About MMART Studio">
+        <section id="about" className="about" data-reveal aria-label="About Meruzhan Alikhanyan">
           <div className="rule-top" aria-hidden="true" />
           <figure className="photo-palette">
             {aboutImgs[0] && (
               <img
                 src={imgSrc(aboutImgs[0].file)}
-                alt={cap(aboutImgs[0]) || aboutImgs[0].file}
+                alt={cap(aboutImgs[0])}
                 loading="lazy"
                 width={aboutImgs[0].w}
                 height={aboutImgs[0].h}
@@ -334,7 +332,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             {aboutImgs[1] && (
               <img
                 src={imgSrc(aboutImgs[1].file)}
-                alt={cap(aboutImgs[1]) || aboutImgs[1].file}
+                alt={cap(aboutImgs[1])}
                 loading="lazy"
                 width={aboutImgs[1].w}
                 height={aboutImgs[1].h}
@@ -365,7 +363,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
                   .replace("{clothing}", String(counts.clothing || 0))}
               />
             </div>
-            <TextReveal as="p" className="sub-eyebrow" mode="fade" text={T("contact.kicker")} />
+            <TextReveal as="p" className="sub-eyebrow" mode="fade" text={T("about.tagline")} />
             <TextReveal as="p" className="philosophy-copy" mode="fade" text={T("about.p4")} />
           </div>
         </section>

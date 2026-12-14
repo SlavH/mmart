@@ -31,7 +31,7 @@ const playfair = Playfair_Display({
 })
 
 export const metadata: Metadata = {
-  title: "MMART STUDIO — Portfolio",
+  title: "MMART STUDIO",
   description: "Murals, canvases, and clothing. Hand-painted works by MMART STUDIO in Yerevan.",
   icons: [{ rel: "icon", type: "image/svg+xml", url: "/favicon.svg" }],
 }

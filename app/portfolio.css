@@ -4,7 +4,7 @@
 :root {
   --bone: #0e0a0a;
   --ink: #eeeee6;
-  --acc: #e0694a;
+  --acc: #c59b4d;
   --grey: #aba9a8;
   --line: rgba(238, 238, 230, 0.25);
   --slot: #1c1514;
@@ -568,12 +568,21 @@ figcaption em {
 .about {
   position: relative;
   width: 100%;
-  aspect-ratio: 2752 / 1536;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-items: start;
   margin-top: 96px;
   padding: 0;
   overflow: hidden;
   container-type: inline-size;
   background: #100b08;
+}
+/* the design's proportions are the minimum; longer copy grows the board */
+.about::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 100%;
+  padding-top: calc(1536 / 2752 * 100%);
 }
 /* Decorative hairline rules */
 .about .rule-top,
@@ -623,10 +632,12 @@ figcaption em {
 }
 /* Right editorial column */
 .about .editorial-col {
-  position: absolute;
+  /* in flow so a long bio stretches the board instead of being clipped */
+  position: relative;
+  grid-area: 1 / 1;
   left: calc(1649 / 2752 * 100cqw);
-  top: calc(354 / 2752 * 100cqw);
   width: calc(840 / 2752 * 100cqw);
+  padding: calc(354 / 2752 * 100cqw) 0 calc(160 / 2752 * 100cqw);
   z-index: 3;
 }
 .about .eyebrow {
@@ -682,7 +693,6 @@ figcaption em {
 /* Mobile fallback so text stays readable on narrow screens */
 @media (max-width: 600px) {
   .about {
-    aspect-ratio: auto;
     overflow: visible;
     display: flex;
     flex-direction: column;
@@ -706,6 +716,7 @@ figcaption em {
     margin-top: -32%;
     z-index: 1;
   }
+  .about::before { display: none; }
   .about .rule-top,
   .about .rule-bottom { display: none; }
   .about .editorial-col {

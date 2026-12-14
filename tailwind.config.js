@@ -19,7 +19,7 @@ module.exports = {
       colors: {
         bone: "#0e0a0a",
         ink: "#eeeee6",
-        acc: "#e0694a",
+        acc: "#c59b4d",
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",

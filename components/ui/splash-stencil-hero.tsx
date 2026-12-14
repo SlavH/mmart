@@ -337,7 +337,7 @@ export default function SplashStencilHero({
       const navB = nav ? nav.offsetTop + nav.offsetHeight : 0
       copyTop = copy ? copy.offsetTop : H
       const split = W / H < 0.8 && word.length > 3
-      const texts = split ? [word.slice(0, Math.ceil(word.length / 2)), word.slice(Math.ceil(word.length / 2))] : [word]
+      const texts = split ? [word.slice(0, Math.floor(word.length / 2)), word.slice(Math.floor(word.length / 2))] : [word]
       mg.font = "400 100px " + WORD_FONT
       const track = 1.5
       const metrics = texts.map((t) => {
