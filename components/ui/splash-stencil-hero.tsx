@@ -32,6 +32,12 @@ export type SplashStencilHeroProps = {
   seed?: number
   /** Seconds the load takes (the paint-coverage beat). */
   duration?: number
+  /**
+   * External 0..1 load gate (e.g. the hero video's download progress). The
+   * splash counter and paint coverage never pass it, so 100% means the
+   * gated asset is fully loaded. Omit for the plain time-based animation.
+   */
+  loadProgress?: number
   /** Paint colours: three hues and an ink. */
   palette?: string[]
   /** Called once the hero has built in. */
@@ -256,6 +262,7 @@ export default function SplashStencilHero({
   seed = 7,
   duration = 3.8,
   palette = PAINT,
+  loadProgress,
   onLoaded,
   className,
 }: SplashStencilHeroProps) {
@@ -267,6 +274,8 @@ export default function SplashStencilHero({
   const copyRef = React.useRef(null as HTMLDivElement | null)
   const onLoadedRef = React.useRef(onLoaded)
   onLoadedRef.current = onLoaded
+  const loadProgressRef = React.useRef(loadProgress)
+  loadProgressRef.current = loadProgress
   const [stage, setStage] = React.useState("load")
   const palKey = palette.join(",")
 
@@ -664,8 +673,13 @@ export default function SplashStencilHero({
       const now = performance.now() / 1000
       if (phase === "wait") return
       if (phase === "load") {
-        const u = (now - tStart - 0.2) / duration
-        const p = u < 0 ? 0 : sshProgress(u)
+        const rawU = (now - tStart - 0.2) / duration
+        // Never pass the external load gate: 100% only once it is fully loaded.
+        const gate = loadProgressRef.current
+        const u = gate === undefined ? rawU : Math.min(rawU, gate)
+        let p = u < 0 ? 0 : sshProgress(u)
+        // Hold the visible count below 100 until the gate is fully open.
+        if (gate !== undefined && gate < 1) p = Math.min(p, 0.985)
         if (u >= 0) {
           // the first throws fill the letter band over the first 12%
           while (baseNext < base.length && p >= (baseNext / base.length) * 0.12) {
