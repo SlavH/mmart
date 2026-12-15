@@ -131,7 +131,6 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
 
   const T = (key: string) => t(key, lang)
   const byCat = (cat: string) => images.filter((i) => i.category === cat)
-  const portrait = (i: Img) => (i.w || 1) / (i.h || 1) < 0.86
   const cap = (i: Img) =>
     lang === "hy"
       ? i.caption_hy || i.caption || ""
@@ -139,8 +138,8 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         ? i.caption_ru || i.caption || ""
         : i.caption || ""
 
-  const murals = useMemo(() => byCat("murals").filter(portrait), [images])
-  const canvas = useMemo(() => byCat("canvas").filter(portrait), [images])
+  const murals = useMemo(() => byCat("murals"), [images])
+  const canvas = useMemo(() => byCat("canvas"), [images])
   const clothing = useMemo(() => byCat("clothing"), [images])
   const other = useMemo(() => byCat("other"), [images])
 
@@ -163,7 +162,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   /* ---------------- marquee rows (canvas images) ---------------- */
 
   const rowImages = useMemo(() => {
-    const list = canvas.slice(0, 21)
+    const list = canvas
     if (!list.length) return []
     const rows: { src: string; alt?: string }[][] = [[], [], []]
     list.forEach((img, i) => {
@@ -172,10 +171,9 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     return rows
   }, [canvas, lang])
 
-  // Murals rotate-slider cards. A capped subset keeps the pinned track a
-  // reasonable length (each card adds ~43vw of horizontal travel).
+  // Murals rotate-slider cards: every mural, at the 960 variant.
   const muralSliderItems = useMemo(
-    () => murals.slice(0, 16).map((img) => ({ src: imgSrc(img.file), text: undefined })),
+    () => murals.map((img) => ({ src: imgVariant(img.file, 960), text: undefined })),
     [murals]
   )
 
@@ -194,7 +192,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   // on unrelated state updates.
   const windowItems = useMemo(
     () =>
-      canvas.slice(0, 16).map((img) => ({
+      canvas.map((img) => ({
         src: imgVariant(img.file, 960),
         alt: cap(img),
         title: cap(img),
@@ -208,7 +206,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   // Parallax collage items for the "other" section (stable identity).
   const parallaxItems = useMemo(
     () =>
-      other.slice(0, 30).map((img) => ({
+      other.map((img) => ({
         src: imgVariant(img.file, 640),
         alt: cap(img),
         aspect: img.w && img.h ? img.w / img.h : undefined,

@@ -19,17 +19,17 @@
     "cta_work": "See the work"
   },
   "murals": {
-    "kicker_template": "Murals — {count} works",
+    "kicker_template": "Murals",
     "head": "Murals",
     "more": "Five of {count} shown. The full set is on Instagram."
   },
   "canvas": {
-    "kicker_template": "Canvas — {count} works",
+    "kicker_template": "Canvas",
     "head": "Canvas",
     "more": "Six of {count} shown. Ask for the price list when you write."
   },
   "clothing": {
-    "kicker_template": "Handpainted clothing — {count} works",
+    "kicker_template": "Handpainted clothing",
     "head": "Clothing",
     "tshirt": "Hand-painted t-shirt",
     "tshirt_medium": "Acrylic on cotton",

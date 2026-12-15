@@ -923,6 +923,8 @@ export function EdgeBlurMarqueeHero({
                     key={j}
                     src={p.src}
                     alt=""
+                    loading="lazy"
+                    decoding="async"
                     draggable={false}
                     className="absolute top-0 max-w-none object-cover"
                     style={{ left: j * step, width: cardW, height: cardH, borderRadius: radius }}

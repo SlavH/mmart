@@ -164,7 +164,7 @@ export function WindowGrid({ items, start = 0.26, duration = 1.4, className = ""
                   <img
                     src={it.src}
                     alt={it.alt}
-                    loading="eager"
+                    loading="lazy"
                     decoding="async"
                     className="size-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                   />

@@ -19,17 +19,17 @@
     "cta_work": "Տեսնել աշխատանքները"
   },
   "murals": {
-    "kicker_template": "Որմնանկարներ — {count} աշխատանք",
+    "kicker_template": "Որմնանկարներ",
     "head": "Որմնանկարներ",
     "more": "Ցուցադրված է {count}-ից հինգը։ Ամբողջ հավաքածուն Instagram-ում է։"
   },
   "canvas": {
-    "kicker_template": "Կտավներ — {count} աշխատանք",
+    "kicker_template": "Կտավներ",
     "head": "Կտավներ",
     "more": "Ցուցադրված է {count}-ից վեցը։ Գնացուցակի համար գրեք մեզ։"
   },
   "clothing": {
-    "kicker_template": "Ձեռքով նկարազարդված հագուստ — {count} աշխատանք",
+    "kicker_template": "Ձեռքով նկարազարդված հագուստ",
     "head": "Հագուստ",
     "tshirt": "Ձեռքով նկարազարդված շապիկ",
     "tshirt_medium": "Ակրիլ՝ բամբակի վրա",

@@ -19,17 +19,17 @@
     "cta_work": "Посмотреть работы"
   },
   "murals": {
-    "kicker_template": "Муралы — {count} работ",
+    "kicker_template": "Муралы",
     "head": "Муралы",
     "more": "Показано {count} из {count}. Полный набор — в Instagram."
   },
   "canvas": {
-    "kicker_template": "Холсты — {count} работ",
+    "kicker_template": "Холсты",
     "head": "Холсты",
     "more": "Показано {count} из {count}. Запрашивайте прайс-лист, когда напишете."
   },
   "clothing": {
-    "kicker_template": "Ручная роспись одежды — {count} работ",
+    "kicker_template": "Ручная роспись одежды",
     "head": "Одежда",
     "tshirt": "Футболка с ручной росписью",
     "tshirt_medium": "Акрил на хлопке",

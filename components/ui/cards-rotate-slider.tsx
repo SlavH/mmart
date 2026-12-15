@@ -282,7 +282,7 @@ const RotationCard = forwardRef<HTMLDivElement, RotationCardProps>(({ src, index
       }}
     >
       <div className="relative h-full w-full" style={{ transformStyle: "preserve-3d" }}>
-        <img src={src} alt={text || "slide"} className="absolute inset-0 h-full w-full object-cover" />
+        <img src={src} alt={text || "slide"} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       </div>
 
       {showCaptions && text && (
