@@ -3,13 +3,14 @@
 /* Portfolio page restored to the original design system (portfolio.css),
    keeping the EdgeBlurMarqueeHero in the commission section at the bottom. */
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from "react"
 import { EdgeBlurMarqueeHero } from "@/components/hero/edge-blur-marquee-hero"
 import { WindowGrid } from "@/components/ui/window-grid"
 import CardsRotateSlider from "@/components/ui/cards-rotate-slider"
 import { StaggerTestimonials } from "@/components/ui/stagger-testimonials"
 import { SiteFooter } from "@/components/ui/hexui-footer-4"
 import { ParallaxColumns } from "@/components/ui/parallax-columns"
+import { FanDeckCard, type DeckCard } from "@/components/ui/fan-deck-card"
 import { TextReveal } from "@/components/ui/text-reveal"
 import { SitePreloader } from "@/components/site-preloader"
 import { SiteHeader } from "@/components/site-header"
@@ -32,6 +33,9 @@ interface Img {
 
 const IG_URL = "https://instagram.com/_mm_art.1/"
 
+/* Card accent tints for the fan-deck viewer. */
+const DECK_TINTS = ["#c59b4d", "#d98a5c", "#8fb08a", "#9a9ff0", "#e08f8f"]
+
 const esc = (s?: string) =>
   String(s || "")
     .replace(/&/g, "&amp;")
@@ -41,6 +45,7 @@ const esc = (s?: string) =>
 
 export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const [lang, setLang] = useState<Language>("en")
+  const [viewer, setViewer] = useState<{ label: string; cards: DeckCard[] } | null>(null)
   const heroBgRef = useRef<HTMLDivElement>(null)
   const heroCtaRef = usePaintMask<HTMLAnchorElement>()
 
@@ -116,6 +121,22 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
       if (raf) cancelAnimationFrame(raf)
     }
   }, [])
+
+  // The fan-deck viewer overlay: Escape closes it and the page behind
+  // doesn't scroll while it's open.
+  useEffect(() => {
+    if (!viewer) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setViewer(null)
+    }
+    const prev = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+    window.addEventListener("keydown", onKey)
+    return () => {
+      window.removeEventListener("keydown", onKey)
+      document.body.style.overflow = prev
+    }
+  }, [viewer])
 
   const aboutHead = useMemo(() => {
     const text = t("about.head", lang)
@@ -216,6 +237,44 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     [other, lang]
   )
 
+  // Fan-deck cards for the viewer overlay (no dates, just size).
+  const deckFor = (list: Img[], label: string): DeckCard[] =>
+    list.slice(0, 16).map((img, i) => ({
+      id: img.file,
+      title: cap(img) || `${label} ${i + 1}`,
+      meta: img.w && img.h ? `${img.w} × ${img.h}` : label,
+      blurb: "",
+      tint: DECK_TINTS[i % DECK_TINTS.length],
+      art: <img src={imgVariant(img.file, 640)} alt="" loading="lazy" decoding="async" />,
+    }))
+
+  /** Opens the viewer only when the click landed on an image. */
+  const openViewer = (e: ReactMouseEvent<HTMLElement>, list: Img[], label: string) => {
+    const el = e.target as HTMLElement
+    const sectionEl = el.closest("section")
+    // The click may land on a frame/overlay sitting above the picture, so
+    // fall back to the image whose rectangle contains the pointer.
+    let imgEl = el.closest("img") as HTMLImageElement | null
+    if (!imgEl && sectionEl) {
+      imgEl =
+        (Array.from(sectionEl.querySelectorAll("img")).find((im) => {
+          const r = im.getBoundingClientRect()
+          return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom
+        }) as HTMLImageElement) || null
+    }
+    if (!imgEl) return
+    e.preventDefault()
+    e.stopPropagation()
+    const cards = deckFor(list, label)
+    // Start the fan on the image that was clicked.
+    const src = imgEl.getAttribute("src") || ""
+    const idx = list.findIndex((i) =>
+      [imgSrc(i.file), imgVariant(i.file, 640), imgVariant(i.file, 960)].includes(src)
+    )
+    if (idx > 0) cards.push(...cards.splice(0, idx))
+    setViewer({ label, cards })
+  }
+
   return (
     <>
       <SitePreloader />
@@ -278,8 +337,8 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <CardsRotateSlider images={muralSliderItems} showCaptions={false} />
         </section>
 
-        {/* Canvas: fan-deck image viewer */}
-        <section id="canvas" data-reveal>
+        {/* Canvas: window-grid collage (click an image for the fan-deck viewer) */}
+        <section id="canvas" data-reveal onClickCapture={(e) => openViewer(e, canvas, T("canvas.head"))}>
           <div className="head">
             <TextReveal as="p" className="kicker" mode="fade" text={countText("canvas.kicker_template", "canvas")} />
             <TextReveal as="h2" mode="roll" text={T("canvas.head")} />
@@ -292,8 +351,8 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           />
         </section>
 
-        {/* Clothing: fan-deck image viewer */}
-        <section id="clothing" data-reveal>
+        {/* Clothing: card row (click an image for the fan-deck viewer) */}
+        <section id="clothing" data-reveal onClickCapture={(e) => openViewer(e, clothing, T("clothing.head"))}>
           <div className="head row">
             <div>
               <TextReveal as="p" className="kicker" mode="fade" text={countText("clothing.kicker_template", "clothing")} />
@@ -303,8 +362,8 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <StaggerTestimonials items={clothingCardItems} autoplayMs={7000} />
         </section>
 
-        {/* Other: fan-deck image viewer */}
-        <section id="other" data-reveal>
+        {/* Other: parallax columns (click an image for the fan-deck viewer) */}
+        <section id="other" data-reveal onClickCapture={(e) => openViewer(e, other, T("other.head"))}>
           <div className="head">
             <TextReveal as="p" className="kicker" mode="fade" text={T("other.kicker")} />
             <TextReveal as="h2" mode="roll" text={T("other.head")} />
@@ -403,6 +462,24 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
           <p className="small">{T("contact.small")}</p>
         </section>
       </main>
+
+      {/* Fan-deck image viewer overlay – opens only by clicking an image. */}
+      {viewer && (
+        <div
+          className="fdv"
+          role="dialog"
+          aria-modal="true"
+          aria-label={viewer.label}
+          onClick={() => setViewer(null)}
+        >
+          <button className="fdv__close" aria-label="Close viewer" onClick={() => setViewer(null)}>
+            ×
+          </button>
+          <div className="fdv__panel" onClick={(e) => e.stopPropagation()}>
+            <FanDeckCard cards={viewer.cards} label={viewer.label} theme="night" />
+          </div>
+        </div>
+      )}
 
       <SiteFooter />
     </>
