@@ -5,9 +5,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react"
 import { EdgeBlurMarqueeHero } from "@/components/hero/edge-blur-marquee-hero"
+import { WindowGrid } from "@/components/ui/window-grid"
 import CardsRotateSlider from "@/components/ui/cards-rotate-slider"
+import { StaggerTestimonials } from "@/components/ui/stagger-testimonials"
 import { SiteFooter } from "@/components/ui/hexui-footer-4"
-import { FanDeckCard, type DeckCard } from "@/components/ui/fan-deck-card"
+import { ParallaxColumns } from "@/components/ui/parallax-columns"
 import { TextReveal } from "@/components/ui/text-reveal"
 import { SitePreloader } from "@/components/site-preloader"
 import { SiteHeader } from "@/components/site-header"
@@ -29,9 +31,6 @@ interface Img {
 }
 
 const IG_URL = "https://instagram.com/_mm_art.1/"
-
-/* Card accent tints for the fan-deck image viewers. */
-const DECK_TINTS = ["#c59b4d", "#d98a5c", "#8fb08a", "#9a9ff0", "#e08f8f"]
 
 const esc = (s?: string) =>
   String(s || "")
@@ -180,24 +179,42 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
     [murals]
   )
 
-  // Fan-deck image viewers for every section except murals, fed from the
-  // live catalog. Meta shows the section and dimensions only (no dates).
-  const deckFor = (list: Img[], label: string): DeckCard[] =>
-    list.slice(0, 12).map((img, i) => ({
-      id: img.file,
-      title: cap(img) || `${label} ${i + 1}`,
-      meta: [label, img.w && img.h ? `${img.w} × ${img.h}` : ""].filter(Boolean).join(" · "),
-      blurb: "",
-      tint: DECK_TINTS[i % DECK_TINTS.length],
-      art: <img src={imgVariant(img.file, 640)} alt="" loading="lazy" decoding="async" />,
-    }))
+  // Clothing cards: artwork image + short caption line.
+  const clothingCardItems = useMemo(
+    () =>
+      clothing.map((img) => ({
+        image: imgVariant(img.file, 640),
+        by: cap(img).split("\n")[0].slice(0, 90),
+      })),
+    [clothing, lang]
+  )
 
-  const canvasDeck = useMemo(() => deckFor(canvas, t("canvas.head", lang)), [canvas, lang])
-  const clothingDeck = useMemo(() => deckFor(clothing, t("clothing.head", lang)), [clothing, lang])
-  const otherDeck = useMemo(() => deckFor(other, t("other.head", lang)), [other, lang])
+  // Stable identity across renders: WindowGrid reverts and restarts its GSAP
+  // animations whenever the items array changes, so it must not be rebuilt
+  // on unrelated state updates.
+  const windowItems = useMemo(
+    () =>
+      canvas.slice(0, 16).map((img) => ({
+        src: imgVariant(img.file, 960),
+        alt: cap(img),
+        title: cap(img),
+      })),
+    [canvas, lang]
+  )
 
   const countText = (key: string, cat: string) =>
     T(key).replace("{count}", String(counts[cat] || 0))
+
+  // Parallax collage items for the "other" section (stable identity).
+  const parallaxItems = useMemo(
+    () =>
+      other.slice(0, 30).map((img) => ({
+        src: imgVariant(img.file, 640),
+        alt: cap(img),
+        aspect: img.w && img.h ? img.w / img.h : undefined,
+      })),
+    [other, lang]
+  )
 
   return (
     <>
@@ -267,7 +284,12 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             <TextReveal as="p" className="kicker" mode="fade" text={countText("canvas.kicker_template", "canvas")} />
             <TextReveal as="h2" mode="roll" text={T("canvas.head")} />
           </div>
-          <FanDeckCard cards={canvasDeck} label={T("canvas.head")} theme="night" />
+          <WindowGrid
+            items={windowItems}
+            start={0.26}
+            duration={1.4}
+            className="text-[var(--ink)]"
+          />
         </section>
 
         {/* Clothing: fan-deck image viewer */}
@@ -278,7 +300,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
               <TextReveal as="h2" mode="roll" text={T("clothing.head")} />
             </div>
           </div>
-          <FanDeckCard cards={clothingDeck} label={T("clothing.head")} theme="night" />
+          <StaggerTestimonials items={clothingCardItems} autoplayMs={7000} />
         </section>
 
         {/* Other: fan-deck image viewer */}
@@ -287,7 +309,9 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
             <TextReveal as="p" className="kicker" mode="fade" text={T("other.kicker")} />
             <TextReveal as="h2" mode="roll" text={T("other.head")} />
           </div>
-          <FanDeckCard cards={otherDeck} label={T("other.head")} theme="night" />
+          <div className="parallax-clip">
+            <ParallaxColumns images={parallaxItems} />
+          </div>
         </section>
 
         {/* Quote */}
