@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import SplashStencilHero from "@/components/ui/splash-stencil-hero"
+import { imgSrc, imgVariant } from "@/lib/images"
 
 type Phase = "loading" | "fading" | "done"
 
@@ -9,10 +10,10 @@ type Phase = "loading" | "fading" | "done"
  * Full-screen MMART paint preloader. It plays once on page load, then fades
  * out and unmounts so the site underneath is usable.
  *
- * Its 100% is gated on the hero idle video being fully downloaded: the
- * counter follows the video's buffered fraction and can only complete once
- * the whole file is there (with a failsafe so a broken video never traps
- * the visitor).
+ * Its 100% is gated on the page actually being loaded: the hero idle video
+ * fully downloaded, the first works of each section preloaded (~2 MB cap),
+ * webfonts ready and the browser's load event fired. A failsafe keeps a
+ * broken or very slow asset from trapping the visitor.
  */
 export function SitePreloader() {
   const [phase, setPhase] = useState<Phase>("loading")
@@ -27,18 +28,19 @@ export function SitePreloader() {
     }
   }, [])
 
-  // Follow the page's own loading while the splash runs: the hero video
-  // download, the webfonts and the browser's load event (css, js, poster,
-  // eager media). The splash can only reach 100% once all of them are done.
+  // Follow the page's own loading while the splash runs. The splash can only
+  // reach 100% once every gate is fully open.
   useEffect(() => {
     let cancelled = false
     const video = document.querySelector<HTMLVideoElement>("video.hero-video")
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const state = { video: reduced || !video ? 1 : 0, fonts: 0, page: 0 }
+    const state = { video: reduced || !video ? 1 : 0, images: 0, fonts: 0, page: 0 }
     const publish = (force = false) => {
       if (cancelled) return
-      const done = force || (state.video >= 1 && state.fonts >= 1 && state.page >= 1)
-      const p = 0.7 * state.video + 0.15 * state.fonts + 0.15 * state.page
+      const done =
+        force || (state.video >= 1 && state.images >= 1 && state.fonts >= 1 && state.page >= 1)
+      const p =
+        0.55 * state.video + 0.25 * state.images + 0.1 * state.fonts + 0.1 * state.page
       setLoadProgress(done ? 1 : Math.min(0.99, p))
     }
 
@@ -60,7 +62,49 @@ export function SitePreloader() {
       update()
     }
 
-    // 2) Webfonts.
+    // 2) Images: preload the first works of each section, count-capped so the
+    // splash never waits on the whole gallery. The variants are the small
+    // WebP ones the sections actually display (~2 MB for the whole queue).
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    if (connection?.saveData) {
+      state.images = 1
+    } else {
+      fetch("/api/images", { cache: "no-store" })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((list: Array<{ file: string; category: string }>) => {
+          if (cancelled) return
+          const by = (cat: string) => list.filter((i) => i.category === cat)
+          const queue: string[] = []
+          const murals = by("murals")
+          if (murals[0]) queue.push(imgSrc(murals[0].file))
+          by("canvas").slice(0, 6).forEach((i) => queue.push(imgVariant(i.file, 960)))
+          by("clothing").slice(0, 4).forEach((i) => queue.push(imgVariant(i.file, 640)))
+          by("other").slice(0, 8).forEach((i) => queue.push(imgVariant(i.file, 640)))
+          if (!queue.length) {
+            state.images = 1
+            publish()
+            return
+          }
+          let done = 0
+          queue.forEach((src) => {
+            const im = new Image()
+            const tick = () => {
+              done++
+              state.images = done / queue.length
+              publish()
+            }
+            im.onload = tick
+            im.onerror = tick
+            im.src = src
+          })
+        })
+        .catch(() => {
+          state.images = 1
+          publish()
+        })
+    }
+
+    // 3) Webfonts.
     if (document.fonts?.ready) {
       document.fonts.ready.then(() => {
         state.fonts = 1
@@ -70,7 +114,7 @@ export function SitePreloader() {
       state.fonts = 1
     }
 
-    // 3) The page's load event.
+    // 4) The page's load event.
     const onLoad = () => {
       state.page = 1
       publish()
