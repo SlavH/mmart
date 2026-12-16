@@ -607,7 +607,6 @@ figcaption em {
   line-height: 1.06;
   letter-spacing: -0.012em;
   color: #eedec8;
-  max-width: calc(1100 / 2752 * 100cqw);
   margin: 0 0 calc(54 / 2752 * 100cqw);
 }
 .about .headline .accent { color: #be9e72; }
@@ -618,7 +617,6 @@ figcaption em {
   line-height: 1.54;
   letter-spacing: 0.002em;
   color: #e4d8c1;
-  max-width: calc(900 / 2752 * 100cqw);
   margin-bottom: calc(74 / 2752 * 100cqw);
 }
 .about .body-copy p + p { margin-top: calc(18 / 2752 * 100cqw); }
@@ -639,7 +637,6 @@ figcaption em {
   line-height: 1.54;
   letter-spacing: 0.002em;
   color: #e4d8c1;
-  max-width: calc(900 / 2752 * 100cqw);
 }
 /* Mobile fallback so text stays readable on narrow screens */
 @media (max-width: 600px) {
