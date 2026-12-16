@@ -266,7 +266,7 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
                 <source src="/hero-idle.mp4" type="video/mp4" />
               </video>
             ) : (
-              <img className="hero-video" src="/hero-idle-4k.jpg" alt="" />
+              <img className="hero-video" src="/hero-mobile.jpg" alt="" />
             )}
           </div>
           <div className="hero-text">
