@@ -32,9 +32,10 @@ export function SitePreloader() {
   // reach 100% once every gate is fully open.
   useEffect(() => {
     let cancelled = false
-    const video = document.querySelector<HTMLVideoElement>("video.hero-video")
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    const state = { video: reduced || !video ? 1 : 0, images: 0, fonts: 0, page: 0 }
+    // The hero video only renders on wide screens; phones use a 4K still.
+    const expectVideo = window.matchMedia("(min-width: 821px)").matches && !reduced
+    const state = { video: expectVideo ? 0 : 1, images: 0, fonts: 0, page: 0 }
     const publish = (force = false) => {
       if (cancelled) return
       const done =
@@ -45,20 +46,34 @@ export function SitePreloader() {
     }
 
     // 1) Hero video: 0..1 of its buffered fraction (1 = fully downloaded).
+    // It mounts right after hydration, so it is looked up lazily rather than
+    // assumed to exist when this effect runs.
     const videoCleanup: Array<() => void> = []
-    if (video) {
+    if (expectVideo) {
+      let video = document.querySelector<HTMLVideoElement>("video.hero-video")
+      const events = ["progress", "loadedmetadata", "loadeddata", "canplay", "canplaythrough", "error"]
       const update = () => {
+        video = video || document.querySelector<HTMLVideoElement>("video.hero-video")
+        if (!video) return
         const dur = video.duration
         const buffered = video.buffered
         const end = buffered.length ? buffered.end(buffered.length - 1) : 0
         state.video = dur && end / dur >= 0.999 ? 1 : Math.min(0.99, dur ? end / dur : 0)
         publish()
       }
-      const events = ["progress", "loadedmetadata", "loadeddata", "canplay", "canplaythrough", "error"]
-      events.forEach((name) => video.addEventListener(name, update))
-      videoCleanup.push(() => events.forEach((name) => video.removeEventListener(name, update)))
-      const poll = window.setInterval(update, 500)
-      videoCleanup.push(() => clearInterval(poll))
+      const attach = () => {
+        video = video || document.querySelector<HTMLVideoElement>("video.hero-video")
+        if (video) events.forEach((name) => video!.addEventListener(name, update))
+      }
+      attach()
+      const poll = window.setInterval(() => {
+        attach()
+        update()
+      }, 500)
+      videoCleanup.push(() => {
+        clearInterval(poll)
+        if (video) events.forEach((name) => video!.removeEventListener(name, update))
+      })
       update()
     }
 

@@ -41,6 +41,7 @@ const esc = (s?: string) =>
 
 export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   const [lang, setLang] = useState<Language>("en")
+  const [showVideo, setShowVideo] = useState(false)
   const heroBgRef = useRef<HTMLDivElement>(null)
   const heroCtaRef = usePaintMask<HTMLAnchorElement>()
 
@@ -52,6 +53,17 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
       .then((r) => (r.ok ? r.json() : []))
       .then(setImages)
       .catch(() => setImages([]))
+  }, [])
+
+  // Wide screens get the 4K idle video; phones get a sharp 4K still, because
+  // mobile decoders cap H.264 at 1080p anyway and the video is 20 MB.
+  useEffect(() => {
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+    const mq = window.matchMedia("(min-width: 821px)")
+    const update = () => setShowVideo(mq.matches && !conn?.saveData)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
   }, [])
 
   // Scroll reveals for sections marked data-reveal.
@@ -236,21 +248,26 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         {/* Hero */}
         <section className="hero">
           <div ref={heroBgRef} className="hero-bg" aria-hidden="true">
-            {/* Idle animation of the hero artwork; the poster keeps the first
-                frame visible while it loads and for reduced-motion visitors. */}
-            <video
-              className="hero-video"
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="auto"
-              poster="/hero-idle-poster.jpg"
-              tabIndex={-1}
-              disablePictureInPicture
-            >
-              <source src="/hero-idle.mp4" type="video/mp4" />
-            </video>
+            {/* Idle animation of the hero artwork on wide screens; phones get
+                the same frame as a sharp 4K still (mobile decoders cap the
+                H.264 at 1080p and the video is 20 MB). */}
+            {showVideo ? (
+              <video
+                className="hero-video"
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                poster="/hero-idle-poster.jpg"
+                tabIndex={-1}
+                disablePictureInPicture
+              >
+                <source src="/hero-idle.mp4" type="video/mp4" />
+              </video>
+            ) : (
+              <img className="hero-video" src="/hero-idle-4k.jpg" alt="" />
+            )}
           </div>
           <div className="hero-text">
             <TextReveal as="p" className="kicker" mode="fade" text={T("hero.kicker")} afterPreloader />

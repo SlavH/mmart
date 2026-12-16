@@ -118,7 +118,7 @@ section { padding: 96px var(--m) 0; }
 /* Reduced motion: no video, just the artwork still. */
 @media (prefers-reduced-motion: reduce) {
   .hero-video { display: none; }
-  .hero-bg { background: url("/hero-idle-poster.jpg") center / cover no-repeat; }
+  .hero-bg { background: url("/hero-idle-4k.jpg") center / cover no-repeat; }
 }
 /* Soft dark veil so the text stays readable on the artwork */
 .hero::before {
