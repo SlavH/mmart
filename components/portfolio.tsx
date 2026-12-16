@@ -39,8 +39,9 @@ const esc = (s?: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
 
-export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
-  const [lang, setLang] = useState<Language>("en")
+export function Portfolio({ initialLang = "en" }: { initialLang?: Language }) {
+  const [images, setImages] = useState<Img[]>([])
+  const [lang, setLang] = useState<Language>(initialLang)
   const [showVideo, setShowVideo] = useState(false)
   const heroBgRef = useRef<HTMLDivElement>(null)
   const heroCtaRef = usePaintMask<HTMLAnchorElement>()
@@ -48,6 +49,8 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
   useEffect(() => {
     const stored = localStorage.getItem("mmart_lang") as Language | null
     if (stored === "en" || stored === "hy" || stored === "ru") setLang(stored)
+    // First visit: keep the IP-based guess so the admin panel follows it too.
+    else localStorage.setItem("mmart_lang", initialLang)
 
     fetch("/api/images", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : []))
