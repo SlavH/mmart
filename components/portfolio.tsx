@@ -337,28 +337,30 @@ export function Portfolio() {  const [images, setImages] = useState<Img[]>([])
         {/* About */}
         <section id="about" className="about" data-reveal aria-label="About Meruzhan Alikhanyan">
           <div className="rule-top" aria-hidden="true" />
-          <figure className="photo-palette">
-            {aboutImgs[0] && (
-              <img
-                src={imgSrc(aboutImgs[0].file)}
-                alt={cap(aboutImgs[0])}
-                loading="lazy"
-                width={aboutImgs[0].w}
-                height={aboutImgs[0].h}
-              />
-            )}
-          </figure>
-          <figure className="photo-studio">
-            {aboutImgs[1] && (
-              <img
-                src={imgSrc(aboutImgs[1].file)}
-                alt={cap(aboutImgs[1])}
-                loading="lazy"
-                width={aboutImgs[1].w}
-                height={aboutImgs[1].h}
-              />
-            )}
-          </figure>
+          <div className="about-figures">
+            <figure className="photo-palette">
+              {aboutImgs[0] && (
+                <img
+                  src={imgSrc(aboutImgs[0].file)}
+                  alt={cap(aboutImgs[0])}
+                  loading="lazy"
+                  width={aboutImgs[0].w}
+                  height={aboutImgs[0].h}
+                />
+              )}
+            </figure>
+            <figure className="photo-studio">
+              {aboutImgs[1] && (
+                <img
+                  src={imgSrc(aboutImgs[1].file)}
+                  alt={cap(aboutImgs[1])}
+                  loading="lazy"
+                  width={aboutImgs[1].w}
+                  height={aboutImgs[1].h}
+                />
+              )}
+            </figure>
+          </div>
           <div className="rule-bottom" aria-hidden="true" />
           <div className="editorial-col">
             <TextReveal as="p" className="eyebrow" mode="fade" text={T("about.kicker")} />

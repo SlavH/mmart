@@ -584,21 +584,14 @@ figcaption em {
 .about {
   position: relative;
   width: 100%;
-  display: grid;
-  grid-template-columns: 1fr;
-  align-items: start;
   margin-top: 96px;
   padding: 0;
+  /* contains the floated figures as well as the absolutely placed rules */
   overflow: hidden;
   container-type: inline-size;
   background: #100b08;
-}
-/* the design's proportions are the minimum; longer copy grows the board */
-.about::before {
-  content: "";
-  grid-area: 1 / 1;
-  width: 100%;
-  padding-top: calc(1536 / 2752 * 100%);
+  /* the design's proportions are the minimum; longer copy grows the board */
+  min-height: calc(1536 / 2752 * 100cqw);
 }
 /* Decorative hairline rules */
 .about .rule-top,
@@ -619,23 +612,32 @@ figcaption em {
   width: calc(530 / 2752 * 100cqw);
   background: #766d65;
 }
-/* Two overlapping photographs */
+/* Two overlapping photographs, floated as one block: the editorial copy
+   wraps beside them and continues full-width underneath once they end. */
+.about-figures {
+  position: relative;
+  float: left;
+  width: calc(1234 / 2752 * 100%);
+  height: calc(1026 / 2752 * 100cqw);
+  margin: calc(337 / 2752 * 100cqw) calc(170 / 2752 * 100cqw) 0 calc(245 / 2752 * 100cqw);
+  z-index: 2;
+}
 .about .photo-palette,
 .about .photo-studio { margin: 0; overflow: hidden; }
 .about .photo-palette {
   position: absolute;
-  left: calc(245 / 2752 * 100cqw);
-  top: calc(337 / 2752 * 100cqw);
-  width: calc(688 / 2752 * 100cqw);
-  height: calc(832 / 2752 * 100cqw);
+  left: 0;
+  top: 0;
+  width: calc(688 / 1234 * 100%);
+  height: calc(832 / 1026 * 100%);
   z-index: 2;
 }
 .about .photo-studio {
   position: absolute;
-  left: calc(844 / 2752 * 100cqw);
-  top: calc(518 / 2752 * 100cqw);
-  width: calc(635 / 2752 * 100cqw);
-  height: calc(845 / 2752 * 100cqw);
+  left: calc(599 / 1234 * 100%);
+  top: calc(181 / 1026 * 100%);
+  width: calc(635 / 1234 * 100%);
+  height: calc(845 / 1026 * 100%);
   z-index: 1;
 }
 .about .photo-palette img,
@@ -646,14 +648,11 @@ figcaption em {
   object-fit: cover;
   user-select: none;
 }
-/* Right editorial column */
+/* Right editorial column: flows beside the floated figures, then spans the
+   full board width under them. */
 .about .editorial-col {
-  /* in flow so a long bio stretches the board instead of being clipped */
   position: relative;
-  grid-area: 1 / 1;
-  left: calc(1649 / 2752 * 100cqw);
-  width: calc(840 / 2752 * 100cqw);
-  padding: calc(354 / 2752 * 100cqw) 0 calc(160 / 2752 * 100cqw);
+  padding: calc(354 / 2752 * 100cqw) calc(263 / 2752 * 100cqw) calc(160 / 2752 * 100cqw) 0;
   z-index: 3;
 }
 .about .eyebrow {
@@ -683,7 +682,6 @@ figcaption em {
   line-height: 1.54;
   letter-spacing: 0.002em;
   color: #e4d8c1;
-  max-width: calc(785 / 2752 * 100cqw);
   margin-bottom: calc(74 / 2752 * 100cqw);
 }
 .about .body-copy p + p { margin-top: calc(18 / 2752 * 100cqw); }
@@ -704,7 +702,6 @@ figcaption em {
   line-height: 1.54;
   letter-spacing: 0.002em;
   color: #e4d8c1;
-  max-width: calc(760 / 2752 * 100cqw);
 }
 /* Mobile fallback so text stays readable on narrow screens */
 @media (max-width: 600px) {
@@ -714,6 +711,16 @@ figcaption em {
     flex-direction: column;
     padding: 0 var(--m);
     margin-top: 72px;
+    min-height: 0;
+  }
+  .about-figures {
+    float: none;
+    width: 100%;
+    height: auto;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: auto;
   }
   .about .photo-palette {
     position: static;
@@ -732,14 +739,13 @@ figcaption em {
     margin-top: -32%;
     z-index: 1;
   }
-  .about::before { display: none; }
   .about .rule-top,
   .about .rule-bottom { display: none; }
   .about .editorial-col {
     position: static;
     width: 100%;
     margin-top: 36px;
-    padding-bottom: 8px;
+    padding: 0 0 8px;
   }
   .about .eyebrow { font-size: 12px; margin-bottom: 14px; }
   .about .headline { font-size: 40px; margin-bottom: 20px; }

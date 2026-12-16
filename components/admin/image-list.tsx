@@ -1,6 +1,24 @@
 "use client"
 
 import * as React from "react"
+import {
+  DndContext,
+  KeyboardSensor,
+  PointerSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core"
+import {
+  SortableContext,
+  arrayMove,
+  rectSortingStrategy,
+  sortableKeyboardCoordinates,
+  useSortable,
+} from "@dnd-kit/sortable"
+import { CSS } from "@dnd-kit/utilities"
+import { GripVertical } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -26,6 +44,60 @@ interface ImageListProps {
 
 const SECTIONS = ["murals", "canvas", "clothing", "other"]
 
+/** True on phone-sized screens (the one-column row layout). */
+function useIsMobile() {
+  const [mobile, setMobile] = React.useState(false)
+  React.useEffect(() => {
+    const mq = window.matchMedia("(max-width: 640px)")
+    const update = () => setMobile(mq.matches)
+    update()
+    mq.addEventListener("change", update)
+    return () => mq.removeEventListener("change", update)
+  }, [])
+  return mobile
+}
+
+/**
+ * A sortable wrapper: drag & drop on desktop (via the handle), plain
+ * container on mobile where the row layout uses the arrow buttons instead.
+ */
+function SortableCard({
+  id,
+  disabled,
+  children,
+}: {
+  id: string
+  disabled: boolean
+  children: (handle: React.ReactNode) => React.ReactNode
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
+    id,
+    disabled,
+  })
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.35 : 1,
+    zIndex: isDragging ? 20 : undefined,
+  }
+  const handle = disabled ? null : (
+    <button
+      type="button"
+      {...attributes}
+      {...listeners}
+      className="absolute right-2 top-2 z-10 cursor-grab touch-none rounded bg-background/80 p-1 text-muted-foreground transition-colors hover:text-foreground active:cursor-grabbing"
+      aria-label="Drag to reorder"
+    >
+      <GripVertical className="h-4 w-4" />
+    </button>
+  )
+  return (
+    <div ref={setNodeRef} style={style}>
+      {children(handle)}
+    </div>
+  )
+}
+
 export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
   const [images, setImages] = React.useState<CatalogImage[]>([])
   const [loading, setLoading] = React.useState(true)
@@ -41,6 +113,7 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
   // on Save; Cancel restores this snapshot.
   const [snapshot, setSnapshot] = React.useState<CatalogImage[] | null>(null)
   const [staged, setStaged] = React.useState<Set<string>>(new Set())
+  const mobile = useIsMobile()
 
   const load = React.useCallback(async () => {
     setLoading(true)
@@ -79,6 +152,11 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
     if (!groups[img.category]) groups[img.category] = []
     groups[img.category].push(img)
   })
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  )
 
   // FLIP: capture card positions, then let the survivors glide to their new
   // spots after a local reorder/deletion (no full container reload).
@@ -124,6 +202,34 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
     })
     setStaged((prev) => new Set(prev).add(id))
     playFlip(before)
+  }
+
+  /** Drag & drop: reorder the dragged work within its own section. */
+  const onDragEnd = (e: DragEndEvent) => {
+    const { active, over } = e
+    if (!over || active.id === over.id) return
+    const cat = images.find((i) => i.id === active.id)?.category
+    if (!cat) return
+    setSnapshot((s) => s ?? images)
+    setImages((prev) => {
+      // Positions of this section in the full catalog order.
+      const positions = prev
+        .map((it, idx) => ({ it, idx }))
+        .filter((x) => x.it.category === cat)
+        .map((x) => x.idx)
+      const ids = positions.map((idx) => prev[idx].id)
+      const from = ids.indexOf(String(active.id))
+      const to = ids.indexOf(String(over.id))
+      if (from < 0 || to < 0) return prev
+      const reordered = arrayMove(ids, from, to)
+      const byId = new Map(prev.map((i) => [i.id, i]))
+      const next = [...prev]
+      positions.forEach((pos, k) => {
+        next[pos] = byId.get(reordered[k]) as CatalogImage
+      })
+      return next
+    })
+    setStaged((prev) => new Set(prev).add(String(active.id)))
   }
 
   const cancelOrder = () => {
@@ -292,104 +398,126 @@ export function ImageList({ lang, refreshKey = 0 }: ImageListProps) {
         <p className="text-muted-foreground">{adminT(lang, "noMatches")}</p>
       ) : (
         <div className="space-y-8">
-          {SECTIONS.filter((s) => groups[s]?.length).map((sec) => (
-            <div key={sec} className="space-y-4">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--acc)]">
-                {adminT(lang, SECTION_KEYS[sec])}
-              </h3>
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-                {groups[sec].map((img) => (
-                  <div
-                    key={img.id}
-                    data-card-id={img.id}
-                    className={
-                      "relative rounded-lg border bg-secondary " +
-                      (staged.has(img.id) ? "border-[var(--acc)]" : "border-border")
-                    }
-                  >
-                    <label className="absolute left-2 top-2 z-10 flex size-6 items-center justify-center rounded bg-background/80">
-                      <input
-                        type="checkbox"
-                        aria-label={adminT(lang, "selectImage", { f: img.file })}
-                        checked={selected.has(img.id)}
-                        onChange={() => toggleSelected(img.id)}
-                      />
-                    </label>
-                    <img
-                      src={imgVariant(img.file, 640)}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-32 w-full rounded-t-lg object-cover"
-                    />
-                    <div className="space-y-1 p-2">
-                      <p className="truncate text-[11px] text-muted-foreground" title={img.file}>
-                        {img.file}
-                      </p>
-                      {img.caption && <p className="truncate text-xs">EN · {img.caption}</p>}
-                      {img.caption_hy && <p className="truncate text-xs">HY · {img.caption_hy}</p>}
-                      {img.caption_ru && <p className="truncate text-xs">RU · {img.caption_ru}</p>}
-                      <div className="flex flex-wrap gap-1 pt-1">
-                        <Button size="sm" variant="outline" onClick={() => startEdit(img)} disabled={busy}>
-                          {adminT(lang, "edit")}
-                        </Button>
-                        <Button size="sm" variant="outline" aria-label={adminT(lang, "moveUp")} onClick={() => move(img.id, "up")} disabled={busy}>
-                          ↑
-                        </Button>
-                        <Button size="sm" variant="outline" aria-label={adminT(lang, "moveDown")} onClick={() => move(img.id, "down")} disabled={busy}>
-                          ↓
-                        </Button>
-                        <Button size="sm" variant="destructive" onClick={() => remove([img.id])} disabled={busy}>
-                          {adminT(lang, "remove")}
-                        </Button>
-                      </div>
-                      {editing === img.id && (
-                        <div className="space-y-2 pt-2">
-                          <Textarea
-                            rows={2}
-                            placeholder={adminT(lang, "captionEn")}
-                            value={draft.caption}
-                            onChange={(e) => setDraft((d) => ({ ...d, caption: e.target.value }))}
-                          />
-                          <Textarea
-                            rows={2}
-                            placeholder={adminT(lang, "captionHy")}
-                            value={draft.caption_hy}
-                            onChange={(e) => setDraft((d) => ({ ...d, caption_hy: e.target.value }))}
-                          />
-                          <Textarea
-                            rows={2}
-                            placeholder={adminT(lang, "captionRu")}
-                            value={draft.caption_ru}
-                            onChange={(e) => setDraft((d) => ({ ...d, caption_ru: e.target.value }))}
-                          />
-                          <select
-                            value={draft.category}
-                            onChange={(e) => setDraft((d) => ({ ...d, category: e.target.value }))}
-                            className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+            {SECTIONS.filter((s) => groups[s]?.length).map((sec) => (
+              <div key={sec} className="space-y-4">
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-[var(--acc)]">
+                  {adminT(lang, SECTION_KEYS[sec])}
+                </h3>
+                <SortableContext items={groups[sec].map((i) => i.id)} strategy={rectSortingStrategy}>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+                    {groups[sec].map((img) => (
+                      <SortableCard key={img.id} id={img.id} disabled={mobile}>
+                        {(handle) => (
+                          <div
+                            data-card-id={img.id}
+                            className={
+                              "relative flex items-center gap-3 rounded-lg border bg-secondary p-2 sm:block sm:p-0 " +
+                              (staged.has(img.id) ? "border-[var(--acc)]" : "border-border")
+                            }
                           >
-                            {SECTIONS.map((s) => (
-                              <option key={s} value={s}>
-                                {adminT(lang, SECTION_KEYS[s])}
-                              </option>
-                            ))}
-                          </select>
-                          <div className="flex gap-2">
-                            <Button size="sm" onClick={save} disabled={busy}>
-                              {adminT(lang, "save")}
-                            </Button>
-                            <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>
-                              {adminT(lang, "cancel")}
-                            </Button>
+                            <label className="absolute left-2 top-2 z-10 flex size-6 items-center justify-center rounded bg-background/80">
+                              <input
+                                type="checkbox"
+                                aria-label={adminT(lang, "selectImage", { f: img.file })}
+                                checked={selected.has(img.id)}
+                                onChange={() => toggleSelected(img.id)}
+                              />
+                            </label>
+                            {handle}
+                            <img
+                              src={imgVariant(img.file, 640)}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                              className="h-20 w-20 shrink-0 rounded object-cover sm:h-32 sm:w-full sm:rounded-b-none sm:rounded-t-lg"
+                            />
+                            <div className="min-w-0 flex-1 space-y-1 sm:p-2">
+                              <p className="truncate text-[11px] text-muted-foreground" title={img.file}>
+                                {img.file}
+                              </p>
+                              {img.caption && <p className="truncate text-xs">EN · {img.caption}</p>}
+                              {img.caption_hy && <p className="truncate text-xs">HY · {img.caption_hy}</p>}
+                              {img.caption_ru && <p className="truncate text-xs">RU · {img.caption_ru}</p>}
+                              <div className="flex flex-wrap gap-1 pt-1">
+                                <Button size="sm" variant="outline" onClick={() => startEdit(img)} disabled={busy}>
+                                  {adminT(lang, "edit")}
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-9 w-9 sm:h-8 sm:w-auto"
+                                  aria-label={adminT(lang, "moveUp")}
+                                  onClick={() => move(img.id, "up")}
+                                  disabled={busy}
+                                >
+                                  ↑
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="h-9 w-9 sm:h-8 sm:w-auto"
+                                  aria-label={adminT(lang, "moveDown")}
+                                  onClick={() => move(img.id, "down")}
+                                  disabled={busy}
+                                >
+                                  ↓
+                                </Button>
+                                <Button size="sm" variant="destructive" onClick={() => remove([img.id])} disabled={busy}>
+                                  {adminT(lang, "remove")}
+                                </Button>
+                              </div>
+                              {editing === img.id && (
+                                <div className="space-y-2 pt-2">
+                                  <Textarea
+                                    rows={2}
+                                    placeholder={adminT(lang, "captionEn")}
+                                    value={draft.caption}
+                                    onChange={(e) => setDraft((d) => ({ ...d, caption: e.target.value }))}
+                                  />
+                                  <Textarea
+                                    rows={2}
+                                    placeholder={adminT(lang, "captionHy")}
+                                    value={draft.caption_hy}
+                                    onChange={(e) => setDraft((d) => ({ ...d, caption_hy: e.target.value }))}
+                                  />
+                                  <Textarea
+                                    rows={2}
+                                    placeholder={adminT(lang, "captionRu")}
+                                    value={draft.caption_ru}
+                                    onChange={(e) => setDraft((d) => ({ ...d, caption_ru: e.target.value }))}
+                                  />
+                                  <select
+                                    value={draft.category}
+                                    onChange={(e) => setDraft((d) => ({ ...d, category: e.target.value }))}
+                                    className="w-full rounded-md border border-border bg-background px-2 py-1.5 text-sm"
+                                  >
+                                    {SECTIONS.map((s) => (
+                                      <option key={s} value={s}>
+                                        {adminT(lang, SECTION_KEYS[s])}
+                                      </option>
+                                    ))}
+                                  </select>
+                                  <div className="flex gap-2">
+                                    <Button size="sm" onClick={save} disabled={busy}>
+                                      {adminT(lang, "save")}
+                                    </Button>
+                                    <Button size="sm" variant="ghost" onClick={() => setEditing(null)}>
+                                      {adminT(lang, "cancel")}
+                                    </Button>
+                                  </div>
+                                </div>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      )}
-                    </div>
+                        )}
+                      </SortableCard>
+                    ))}
                   </div>
-                ))}
+                </SortableContext>
               </div>
-            </div>
-          ))}
+            ))}
+          </DndContext>
           {filtered.length > shown.length && (
             <Button variant="outline" onClick={() => setVisible((v) => v + 60)}>
               {adminT(lang, "showMore", { n: filtered.length - shown.length })}
