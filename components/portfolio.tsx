@@ -15,7 +15,7 @@ import { SitePreloader } from "@/components/site-preloader"
 import { SiteHeader } from "@/components/site-header"
 import { usePaintMask } from "@/lib/use-paint-mask"
 import { t, type Language } from "@/lib/translations"
-import { imgSrc, imgVariant } from "@/lib/images"
+import { imgVariant } from "@/lib/images"
 
 interface Img {
   id: string
@@ -157,16 +157,6 @@ export function Portfolio({ initialLang = "en" }: { initialLang?: Language }) {
   const canvas = useMemo(() => byCat("canvas"), [images])
   const clothing = useMemo(() => byCat("clothing"), [images])
   const other = useMemo(() => byCat("other"), [images])
-
-  // Two portrait works for the About artboard (palette + studio photo slots).
-  const aboutImgs = useMemo(() => {
-    const portraitFirst = [...other].sort((a, b) => {
-      const pa = (a.w || 1) / (a.h || 1) < 1 ? 0 : 1
-      const pb = (b.w || 1) / (b.h || 1) < 1 ? 0 : 1
-      return pa - pb
-    })
-    return [portraitFirst[1] || portraitFirst[0], portraitFirst[2] || portraitFirst[1] || portraitFirst[0]]
-  }, [other])
 
   const counts = useMemo(() => {
     const c: Record<string, number> = {}
@@ -339,32 +329,6 @@ export function Portfolio({ initialLang = "en" }: { initialLang?: Language }) {
 
         {/* About */}
         <section id="about" className="about" data-reveal aria-label="About Meruzhan Alikhanyan">
-          <div className="rule-top" aria-hidden="true" />
-          <div className="about-figures">
-            <figure className="photo-palette">
-              {aboutImgs[0] && (
-                <img
-                  src={imgSrc(aboutImgs[0].file)}
-                  alt={cap(aboutImgs[0])}
-                  loading="lazy"
-                  width={aboutImgs[0].w}
-                  height={aboutImgs[0].h}
-                />
-              )}
-            </figure>
-            <figure className="photo-studio">
-              {aboutImgs[1] && (
-                <img
-                  src={imgSrc(aboutImgs[1].file)}
-                  alt={cap(aboutImgs[1])}
-                  loading="lazy"
-                  width={aboutImgs[1].w}
-                  height={aboutImgs[1].h}
-                />
-              )}
-            </figure>
-          </div>
-          <div className="rule-bottom" aria-hidden="true" />
           <div className="editorial-col">
             <TextReveal as="p" className="eyebrow" mode="fade" text={T("about.kicker")} />
             <TextReveal
