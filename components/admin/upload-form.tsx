@@ -108,9 +108,11 @@ export function UploadForm({ lang, onUploaded }: UploadFormProps) {
     for (const job of queued) {
       try {
         patch(job.id, { status: "preparing", error: undefined, pct: 0 })
-        // WebP at 90% for the gallery, plus a 640px copy the small collages use.
+        // WebP at 90% for the gallery, plus the 640 and 960 copies the
+        // collages, cards and the murals slider use.
         const main = (await toWebp(job.file, 2000, 0.9)) ?? job.file
         const thumb = await toWebp(job.file, 640, 0.82)
+        const thumb960 = await toWebp(job.file, 960, 0.85)
         const form = new FormData()
         form.append("action", "upload")
         form.append("section", section)
@@ -119,6 +121,7 @@ export function UploadForm({ lang, onUploaded }: UploadFormProps) {
         form.append("caption_ru", captionRu)
         form.append("image", main)
         if (thumb) form.append("thumb", thumb)
+        if (thumb960) form.append("thumb960", thumb960)
         patch(job.id, { status: "uploading" })
         await xhrUpload(form, (pct) => patch(job.id, { pct }))
         patch(job.id, { status: "done", pct: 100 })

@@ -93,6 +93,7 @@ export async function POST(req: Request) {
       const caption_ru = (formData.get("caption_ru") as string) || ""
       const file = formData.get("image") as File | null
       const thumb = formData.get("thumb") as File | null
+      const thumb960 = formData.get("thumb960") as File | null
 
       if (action !== "upload" || !section || !file) {
         return json({ ok: false, error: "Missing section or image" }, 400)
@@ -101,12 +102,17 @@ export async function POST(req: Request) {
       // Store the image (already WebP 90% from the browser) under uploads/.
       const objectPath = `uploads/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.webp`
       const stored = await uploadImage(file, objectPath)
-      // Small variant used by the collages and cards; a failure here is not fatal.
-      if (thumb) {
+      // Small variants used by the collages, cards and the murals slider;
+      // a failure here is not fatal.
+      for (const [variant, width] of [
+        [thumb, 640],
+        [thumb960, 960],
+      ] as const) {
+        if (!variant) continue
         try {
-          await uploadImage(thumb, variantPath(objectPath, 640))
+          await uploadImage(variant, variantPath(objectPath, width))
         } catch {
-          // variant is an optimisation only
+          // variants are an optimisation only
         }
       }
 
